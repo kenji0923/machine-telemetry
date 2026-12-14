@@ -753,7 +753,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_set(label_match(clamp_max(clamp_min(100 - avg by (host) (label_replace(cpu_usage_idle{db=\"telegraf\",cpu=\"cpu-total\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), 0), 100), \"host\", \"${host}\"), \"metric\", \"CPU usage\") or\nlabel_set(100 * (1 - label_match(max by (host) (label_replace(mem_available{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\") / label_match(max by (host) (label_replace(mem_total{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\")), \"metric\", \"Memory usage\") or\nlabel_set(label_match(max by (host) (label_replace(swap_used_percent{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Swap / page file usage\") or\nlabel_set(max by(host) (label_match(label_match(max by (host,path,device,fstype,mode) (label_replace(disk_used_percent{db=\"telegraf\",fstype!~\"tmpfs|devtmpfs|proc|sysfs|cgroup.*|overlay|squashfs|efivarfs|fuse.rclone\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"path\", \"${mount}\")), \"metric\", \"Highest disk usage\") or\nlabel_set(label_match(time() - max by (host) (label_replace(timestamp(cpu_usage_idle{db=\"telegraf\",cpu=\"cpu-total\"}), \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Report age\")",
+                        "expr": "label_match(\nlabel_set(label_match(clamp_max(clamp_min(100 - avg by (host) (label_replace(cpu_usage_idle{db=\"telegraf\",cpu=\"cpu-total\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), 0), 100), \"host\", \"${host}\"), \"metric\", \"CPU usage\") or\nlabel_set(100 * (1 - label_match(max by (host) (label_replace(mem_available{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\") / label_match(max by (host) (label_replace(mem_total{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\")), \"metric\", \"Memory usage\") or\nlabel_set(label_match(max by (host) (label_replace(swap_used_percent{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Swap / page file usage\") or\nlabel_set(max by(host) (label_match(label_match(max by (host,path,device,fstype,mode) (label_replace(disk_used_percent{db=\"telegraf\",fstype!~\"tmpfs|devtmpfs|proc|sysfs|cgroup.*|overlay|squashfs|efivarfs|fuse.rclone\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"path\", \"${mount}\")), \"metric\", \"Highest disk usage\") or\nlabel_set(label_match(time() - max by (host) (label_replace(timestamp(cpu_usage_idle{db=\"telegraf\",cpu=\"cpu-total\"}), \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Report age\")\n, \"host\", \"linux.*\")",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "{{host}}",
@@ -814,7 +814,7 @@
           "description": "Latest values at the end of the selected time range. CPU usage is 100 minus idle across all cores (cpu-total). Memory usage is (total minus available) / total. Disk usage is the maximum across selected mount points. Report age uses the last CPU sample.",
           "id": 2,
           "links": [],
-          "title": "Resource usage by machine",
+          "title": "Resource usage by machine: Linux",
           "vizConfig": {
             "group": "table",
             "kind": "VizConfig",
@@ -1484,7 +1484,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_set(label_match(max by (host) (label_replace(mem_total{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\") - label_match(max by (host) (label_replace(mem_available{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Memory used\") or\nlabel_set(label_match(max by (host) (label_replace(mem_available{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Memory available\") or\nlabel_set(label_match(max by (host) (label_replace(mem_total{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Memory total\") or\nlabel_set(label_match(max by (host) (label_replace(swap_used{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Swap / page file used\") or\nlabel_set(label_match(max by (host) (label_replace(swap_free{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Swap / page file free\") or\nlabel_set(label_match(max by (host) (label_replace(swap_total{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Swap / page file total\")",
+                        "expr": "label_match(\nlabel_set(label_match(max by (host) (label_replace(mem_total{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\") - label_match(max by (host) (label_replace(mem_available{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Memory used\") or\nlabel_set(label_match(max by (host) (label_replace(mem_available{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Memory available\") or\nlabel_set(label_match(max by (host) (label_replace(mem_total{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Memory total\") or\nlabel_set(label_match(max by (host) (label_replace(swap_used{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Swap / page file used\") or\nlabel_set(label_match(max by (host) (label_replace(swap_free{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Swap / page file free\") or\nlabel_set(label_match(max by (host) (label_replace(swap_total{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Swap / page file total\")\n, \"host\", \"linux.*\")",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "{{host}}",
@@ -1546,7 +1546,7 @@
           "description": "Capacity per machine. Memory used is total minus available. A zero swap / page file capacity is shown as Not configured.",
           "id": 6,
           "links": [],
-          "title": "Memory and swap / page file capacity",
+          "title": "Memory and swap / page file capacity: Linux",
           "vizConfig": {
             "group": "table",
             "kind": "VizConfig",
@@ -1773,7 +1773,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_set(label_match(label_match(max by (host,path,device,fstype,mode) (label_replace(disk_used_percent{db=\"telegraf\",fstype!~\"tmpfs|devtmpfs|proc|sysfs|cgroup.*|overlay|squashfs|efivarfs|fuse.rclone\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"path\", \"${mount}\"), \"metric\", \"Usage\") or\nlabel_set(label_match(label_match(max by (host,path,device,fstype,mode) (label_replace(disk_used{db=\"telegraf\",fstype!~\"tmpfs|devtmpfs|proc|sysfs|cgroup.*|overlay|squashfs|efivarfs|fuse.rclone\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"path\", \"${mount}\"), \"metric\", \"Used\") or\nlabel_set(label_match(label_match(max by (host,path,device,fstype,mode) (label_replace(disk_free{db=\"telegraf\",fstype!~\"tmpfs|devtmpfs|proc|sysfs|cgroup.*|overlay|squashfs|efivarfs|fuse.rclone\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"path\", \"${mount}\"), \"metric\", \"Free\") or\nlabel_set(label_match(label_match(max by (host,path,device,fstype,mode) (label_replace(disk_total{db=\"telegraf\",fstype!~\"tmpfs|devtmpfs|proc|sysfs|cgroup.*|overlay|squashfs|efivarfs|fuse.rclone\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"path\", \"${mount}\"), \"metric\", \"Total\")",
+                        "expr": "label_match(\nlabel_set(label_match(label_match(max by (host,path,device,fstype,mode) (label_replace(disk_used_percent{db=\"telegraf\",fstype!~\"tmpfs|devtmpfs|proc|sysfs|cgroup.*|overlay|squashfs|efivarfs|fuse.rclone\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"path\", \"${mount}\"), \"metric\", \"Usage\") or\nlabel_set(label_match(label_match(max by (host,path,device,fstype,mode) (label_replace(disk_used{db=\"telegraf\",fstype!~\"tmpfs|devtmpfs|proc|sysfs|cgroup.*|overlay|squashfs|efivarfs|fuse.rclone\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"path\", \"${mount}\"), \"metric\", \"Used\") or\nlabel_set(label_match(label_match(max by (host,path,device,fstype,mode) (label_replace(disk_free{db=\"telegraf\",fstype!~\"tmpfs|devtmpfs|proc|sysfs|cgroup.*|overlay|squashfs|efivarfs|fuse.rclone\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"path\", \"${mount}\"), \"metric\", \"Free\") or\nlabel_set(label_match(label_match(max by (host,path,device,fstype,mode) (label_replace(disk_total{db=\"telegraf\",fstype!~\"tmpfs|devtmpfs|proc|sysfs|cgroup.*|overlay|squashfs|efivarfs|fuse.rclone\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"path\", \"${mount}\"), \"metric\", \"Total\")\n, \"host\", \"linux.*\")",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "{{host}}",
@@ -1841,7 +1841,7 @@
           "description": "Capacity by machine and mount point, sorted by highest usage. Includes network shares visible to the collector. Excludes temporary and pseudo filesystems and fuse.rclone virtual capacity. Reserved space can make disk_used_percent differ from used / total.",
           "id": 7,
           "links": [],
-          "title": "Disk capacity and usage",
+          "title": "Disk capacity and usage: Linux",
           "vizConfig": {
             "group": "table",
             "kind": "VizConfig",
@@ -2274,6 +2274,942 @@
             "version": "13.3.2"
           }
         }
+      },
+      "panel-16": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "dfdmpri8s8miob"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "exemplar": false,
+                        "expr": "label_mismatch(\nlabel_set(label_match(clamp_max(clamp_min(100 - avg by (host) (label_replace(cpu_usage_idle{db=\"telegraf\",cpu=\"cpu-total\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), 0), 100), \"host\", \"${host}\"), \"metric\", \"CPU usage\") or\nlabel_set(100 * (1 - label_match(max by (host) (label_replace(mem_available{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\") / label_match(max by (host) (label_replace(mem_total{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\")), \"metric\", \"Memory usage\") or\nlabel_set(label_match(max by (host) (label_replace(swap_used_percent{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Swap / page file usage\") or\nlabel_set(max by(host) (label_match(label_match(max by (host,path,device,fstype,mode) (label_replace(disk_used_percent{db=\"telegraf\",fstype!~\"tmpfs|devtmpfs|proc|sysfs|cgroup.*|overlay|squashfs|efivarfs|fuse.rclone\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"path\", \"${mount}\")), \"metric\", \"Highest disk usage\") or\nlabel_set(label_match(time() - max by (host) (label_replace(timestamp(cpu_usage_idle{db=\"telegraf\",cpu=\"cpu-total\"}), \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Report age\")\n, \"host\", \"linux.*\")",
+                        "format": "time_series",
+                        "instant": true,
+                        "legendFormat": "{{host}}",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": [
+                {
+                  "group": "labelsToFields",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "mode": "columns",
+                      "valueLabel": "metric"
+                    }
+                  }
+                },
+                {
+                  "group": "merge",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {}
+                  }
+                },
+                {
+                  "group": "organize",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "Time": true,
+                        "__name__": true,
+                        "metric": true
+                      },
+                      "indexByName": {
+                        "CPU usage": 1,
+                        "Highest disk usage": 4,
+                        "Memory usage": 2,
+                        "Report age": 5,
+                        "Swap / page file usage": 3,
+                        "host": 0
+                      },
+                      "renameByName": {
+                        "host": "Machine"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Latest values at the end of the selected time range. CPU usage is 100 minus idle across all cores (cpu-total). Memory usage is (total minus available) / total. Disk usage is the maximum across selected mount points. Report age uses the last CPU sample.",
+          "id": 16,
+          "links": [],
+          "title": "Resource usage by machine: Windows and others",
+          "vizConfig": {
+            "group": "table",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "custom": {
+                    "align": "auto",
+                    "cellOptions": {
+                      "type": "auto"
+                    },
+                    "filterable": true,
+                    "footer": {
+                      "reducers": []
+                    },
+                    "inspect": false
+                  },
+                  "decimals": 1,
+                  "noValue": "No data",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "yellow",
+                        "value": 80
+                      },
+                      {
+                        "color": "red",
+                        "value": 90
+                      }
+                    ]
+                  },
+                  "unit": "none"
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Machine"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 280
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "CPU usage"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "percent"
+                      },
+                      {
+                        "id": "min",
+                        "value": 0
+                      },
+                      {
+                        "id": "max",
+                        "value": 100
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 1
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "mode": "basic",
+                          "type": "gauge",
+                          "valueDisplayMode": "text"
+                        }
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 180
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Memory usage"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "percent"
+                      },
+                      {
+                        "id": "min",
+                        "value": 0
+                      },
+                      {
+                        "id": "max",
+                        "value": 100
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 1
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "mode": "basic",
+                          "type": "gauge",
+                          "valueDisplayMode": "text"
+                        }
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 180
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Swap / page file usage"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "percent"
+                      },
+                      {
+                        "id": "min",
+                        "value": 0
+                      },
+                      {
+                        "id": "max",
+                        "value": 100
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 1
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "mode": "basic",
+                          "type": "gauge",
+                          "valueDisplayMode": "text"
+                        }
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 180
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Highest disk usage"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "percent"
+                      },
+                      {
+                        "id": "min",
+                        "value": 0
+                      },
+                      {
+                        "id": "max",
+                        "value": 100
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 1
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "mode": "basic",
+                          "type": "gauge",
+                          "valueDisplayMode": "text"
+                        }
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 180
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Report age"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "s"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 0
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "color-text"
+                        }
+                      },
+                      {
+                        "id": "thresholds",
+                        "value": {
+                          "mode": "absolute",
+                          "steps": [
+                            {
+                              "color": "green",
+                              "value": 0
+                            },
+                            {
+                              "color": "yellow",
+                              "value": 60
+                            },
+                            {
+                              "color": "red",
+                              "value": 180
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "options": {
+                "cellHeight": "sm",
+                "enablePagination": true,
+                "showHeader": true,
+                "sortBy": [
+                  {
+                    "desc": false,
+                    "displayName": "Machine"
+                  }
+                ],
+                "zebraStriping": false
+              }
+            },
+            "version": "13.3.2"
+          }
+        }
+      },
+      "panel-17": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "dfdmpri8s8miob"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "exemplar": false,
+                        "expr": "label_mismatch(\nlabel_set(label_match(max by (host) (label_replace(mem_total{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\") - label_match(max by (host) (label_replace(mem_available{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Memory used\") or\nlabel_set(label_match(max by (host) (label_replace(mem_available{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Memory available\") or\nlabel_set(label_match(max by (host) (label_replace(mem_total{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Memory total\") or\nlabel_set(label_match(max by (host) (label_replace(swap_used{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Swap / page file used\") or\nlabel_set(label_match(max by (host) (label_replace(swap_free{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Swap / page file free\") or\nlabel_set(label_match(max by (host) (label_replace(swap_total{db=\"telegraf\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"metric\", \"Swap / page file total\")\n, \"host\", \"linux.*\")",
+                        "format": "time_series",
+                        "instant": true,
+                        "legendFormat": "{{host}}",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": [
+                {
+                  "group": "labelsToFields",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "mode": "columns",
+                      "valueLabel": "metric"
+                    }
+                  }
+                },
+                {
+                  "group": "merge",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {}
+                  }
+                },
+                {
+                  "group": "organize",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "Time": true,
+                        "__name__": true,
+                        "metric": true
+                      },
+                      "indexByName": {
+                        "Memory available": 2,
+                        "Memory total": 3,
+                        "Memory used": 1,
+                        "Swap / page file free": 5,
+                        "Swap / page file total": 6,
+                        "Swap / page file used": 4,
+                        "host": 0
+                      },
+                      "renameByName": {
+                        "host": "Machine"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Capacity per machine. Memory used is total minus available. A zero swap / page file capacity is shown as Not configured.",
+          "id": 17,
+          "links": [],
+          "title": "Memory and swap / page file capacity: Windows and others",
+          "vizConfig": {
+            "group": "table",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "custom": {
+                    "align": "auto",
+                    "cellOptions": {
+                      "type": "auto"
+                    },
+                    "filterable": true,
+                    "footer": {
+                      "reducers": []
+                    },
+                    "inspect": false
+                  },
+                  "decimals": 1,
+                  "noValue": "No data",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "yellow",
+                        "value": 80
+                      },
+                      {
+                        "color": "red",
+                        "value": 90
+                      }
+                    ]
+                  },
+                  "unit": "none"
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Machine"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 280
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Memory used"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "bytes"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 2
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 170
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Memory available"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "bytes"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 2
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 170
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Memory total"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "bytes"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 2
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 170
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Swap / page file used"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "bytes"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 2
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 170
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Swap / page file free"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "bytes"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 2
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 170
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Swap / page file total"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "bytes"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 2
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 170
+                      },
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "options": {
+                              "0": {
+                                "text": "Not configured"
+                              }
+                            },
+                            "type": "value"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "options": {
+                "cellHeight": "sm",
+                "enablePagination": true,
+                "showHeader": true,
+                "sortBy": [
+                  {
+                    "desc": true,
+                    "displayName": "Memory used"
+                  }
+                ],
+                "zebraStriping": false
+              }
+            },
+            "version": "13.3.2"
+          }
+        }
+      },
+      "panel-18": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "dfdmpri8s8miob"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "exemplar": false,
+                        "expr": "label_mismatch(\nlabel_set(label_match(label_match(max by (host,path,device,fstype,mode) (label_replace(disk_used_percent{db=\"telegraf\",fstype!~\"tmpfs|devtmpfs|proc|sysfs|cgroup.*|overlay|squashfs|efivarfs|fuse.rclone\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"path\", \"${mount}\"), \"metric\", \"Usage\") or\nlabel_set(label_match(label_match(max by (host,path,device,fstype,mode) (label_replace(disk_used{db=\"telegraf\",fstype!~\"tmpfs|devtmpfs|proc|sysfs|cgroup.*|overlay|squashfs|efivarfs|fuse.rclone\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"path\", \"${mount}\"), \"metric\", \"Used\") or\nlabel_set(label_match(label_match(max by (host,path,device,fstype,mode) (label_replace(disk_free{db=\"telegraf\",fstype!~\"tmpfs|devtmpfs|proc|sysfs|cgroup.*|overlay|squashfs|efivarfs|fuse.rclone\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"path\", \"${mount}\"), \"metric\", \"Free\") or\nlabel_set(label_match(label_match(max by (host,path,device,fstype,mode) (label_replace(disk_total{db=\"telegraf\",fstype!~\"tmpfs|devtmpfs|proc|sysfs|cgroup.*|overlay|squashfs|efivarfs|fuse.rclone\"}, \"host\", \"Unnamed machine\", \"host\", \"^$\")), \"host\", \"${host}\"), \"path\", \"${mount}\"), \"metric\", \"Total\")\n, \"host\", \"linux.*\")",
+                        "format": "time_series",
+                        "instant": true,
+                        "legendFormat": "{{host}}",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": [
+                {
+                  "group": "labelsToFields",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "mode": "columns",
+                      "valueLabel": "metric"
+                    }
+                  }
+                },
+                {
+                  "group": "merge",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {}
+                  }
+                },
+                {
+                  "group": "organize",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "Time": true,
+                        "__name__": true,
+                        "metric": true
+                      },
+                      "indexByName": {
+                        "Free": 7,
+                        "Total": 8,
+                        "Usage": 5,
+                        "Used": 6,
+                        "device": 2,
+                        "fstype": 3,
+                        "host": 0,
+                        "mode": 4,
+                        "path": 1
+                      },
+                      "renameByName": {
+                        "device": "Device",
+                        "fstype": "Filesystem",
+                        "host": "Machine",
+                        "mode": "Mode",
+                        "path": "Mount point"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Capacity by machine and mount point, sorted by highest usage. Includes network shares visible to the collector. Excludes temporary and pseudo filesystems and fuse.rclone virtual capacity. Reserved space can make disk_used_percent differ from used / total.",
+          "id": 18,
+          "links": [],
+          "title": "Disk capacity and usage: Windows and others",
+          "vizConfig": {
+            "group": "table",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "custom": {
+                    "align": "auto",
+                    "cellOptions": {
+                      "type": "auto"
+                    },
+                    "filterable": true,
+                    "footer": {
+                      "reducers": []
+                    },
+                    "inspect": false
+                  },
+                  "decimals": 1,
+                  "noValue": "No data",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "yellow",
+                        "value": 80
+                      },
+                      {
+                        "color": "red",
+                        "value": 90
+                      }
+                    ]
+                  },
+                  "unit": "none"
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Machine"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 220
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Mount point"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 290
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Device"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 240
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Filesystem"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 100
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Mode"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 80
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Usage"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "percent"
+                      },
+                      {
+                        "id": "min",
+                        "value": 0
+                      },
+                      {
+                        "id": "max",
+                        "value": 100
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 1
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "mode": "basic",
+                          "type": "gauge",
+                          "valueDisplayMode": "text"
+                        }
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 180
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Used"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "bytes"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 2
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 170
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Free"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "bytes"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 2
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 170
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Total"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "bytes"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 2
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 170
+                      }
+                    ]
+                  }
+                ]
+              },
+              "options": {
+                "cellHeight": "sm",
+                "enablePagination": true,
+                "showHeader": true,
+                "sortBy": [
+                  {
+                    "desc": true,
+                    "displayName": "Usage"
+                  }
+                ],
+                "zebraStriping": false
+              }
+            },
+            "version": "13.3.2"
+          }
+        }
       }
     },
     "layout": {
@@ -2301,8 +3237,21 @@
                 "name": "panel-2"
               },
               "height": 10,
-              "width": 24,
+              "width": 12,
               "x": 0,
+              "y": 3
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-16"
+              },
+              "height": 10,
+              "width": 12,
+              "x": 12,
               "y": 3
             }
           },
@@ -2353,8 +3302,21 @@
                 "name": "panel-6"
               },
               "height": 9,
-              "width": 24,
+              "width": 12,
               "x": 0,
+              "y": 25
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-17"
+              },
+              "height": 9,
+              "width": 12,
+              "x": 12,
               "y": 25
             }
           },
@@ -2365,9 +3327,22 @@
                 "kind": "ElementReference",
                 "name": "panel-7"
               },
-              "height": 10,
-              "width": 24,
+              "height": 14,
+              "width": 12,
               "x": 0,
+              "y": 34
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-18"
+              },
+              "height": 14,
+              "width": 12,
+              "x": 12,
               "y": 34
             }
           },
@@ -2381,7 +3356,7 @@
               "height": 8,
               "width": 24,
               "x": 0,
-              "y": 44
+              "y": 48
             }
           },
           {
@@ -2394,7 +3369,7 @@
               "height": 5,
               "width": 12,
               "x": 0,
-              "y": 52
+              "y": 56
             }
           },
           {
@@ -2407,7 +3382,7 @@
               "height": 5,
               "width": 12,
               "x": 12,
-              "y": 52
+              "y": 56
             }
           },
           {
@@ -2420,7 +3395,7 @@
               "height": 8,
               "width": 12,
               "x": 0,
-              "y": 57
+              "y": 61
             }
           },
           {
@@ -2433,7 +3408,7 @@
               "height": 8,
               "width": 12,
               "x": 12,
-              "y": 57
+              "y": 61
             }
           },
           {
@@ -2446,7 +3421,7 @@
               "height": 8,
               "width": 12,
               "x": 0,
-              "y": 65
+              "y": 69
             }
           },
           {
@@ -2459,7 +3434,7 @@
               "height": 8,
               "width": 12,
               "x": 12,
-              "y": 65
+              "y": 69
             }
           },
           {
@@ -2472,7 +3447,7 @@
               "height": 8,
               "width": 12,
               "x": 0,
-              "y": 73
+              "y": 77
             }
           }
         ]

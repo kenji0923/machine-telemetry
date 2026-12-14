@@ -6,6 +6,7 @@ Dashboards about the lab computers: how busy they are, and what limits them.
 |---|---|
 | [basic](basic.json) | **Start here.** CPU, memory, swap, disks, network and uptime of every machine (Linux and Windows), from Telegraf. Pick the machine at the top. |
 | [linux0-zen5-counters](linux0-zen5-counters.json) | Why linux0 is slow: CPU pipeline stalls, L3 cache and DRAM bandwidth, from the Zen 5 hardware counters. |
+| [linux2-zen5-counters](linux2-zen5-counters.json) | The same for linux2 (Ryzen 9 9950X3D2: two L3 caches, two memory controllers). |
 | [linux0-process-history](linux0-process-history.json) | Memory, swap and disk I/O of each process on linux0, for debugging. **Stopped on December 14, 2026**: shows older data only. |
 
 Names follow `<host>-<what>`. A machine has a `<host>-zen5-counters` dashboard only when the

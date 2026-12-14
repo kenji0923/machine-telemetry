@@ -44,6 +44,6 @@ read and write the directory (ACL, kept by <code>grafana-lab-dashboard-access.ti
 <p>Run them on linux0 as a member of FanLabAdmin, or from another machine with <code>[user@]host</code> as the last
 argument (over ssh). <code>push</code> removes a dashboard with the same UID elsewhere under <code>org-1</code>, so
 that it moves into the folder. If a dashboard was edited in Grafana and differs from the repository, <code>push</code>
-stops: run <code>pull</code> to keep the edit, or <code>push -f</code> to overwrite it. <code>pull</code> skips the
+stops: run <code>pull</code> to keep the edit, or <code>push -f</code> to overwrite it. “Edited” means different from what was last pushed or pulled, recorded as digests in <code>synced-computer.json</code>; commit that file with the dashboards. <code>pull</code> skips the
 generated Zen 5 dashboards; change <code>linux/zen5/build_dashboard.py</code> for those.</p>
 </html>

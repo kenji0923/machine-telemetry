@@ -15,10 +15,11 @@ is needed. The folder holds:
   README.md                     shown by Grafana on the folder's page
 
 push writes the repository's files there. A dashboard with the same UID
-elsewhere under org-1 is removed, so that it moves into the folder. If a
-dashboard in Grafana differs from the repository (it was edited in Grafana),
-push stops; run pull to bring the edit into the repository, or -f to
-overwrite it.
+elsewhere under org-1 is removed, so that it moves into the folder. If a dashboard in
+Grafana differs from what was last pushed or pulled (it was edited in
+Grafana), push stops; run pull to bring the edit into the repository, or -f
+to overwrite it. The digests of what was last pushed or pulled are in
+grafana/synced-computer.json.
 
 pull copies the dashboards in the folder back into grafana/Computer/ (not the
 generated Zen 5 ones: change linux/zen5/build_dashboard.py instead).
@@ -31,6 +32,7 @@ Usage: sync_computer.py push|pull [-n] [-f] [[user@]host]
 
 import argparse
 import base64
+import hashlib
 import importlib.util
 import json
 import os
@@ -41,8 +43,18 @@ import sys
 kOrg = '/var/lib/grafana/lab-dashboards/org-1'
 kFolder = 'Computer'
 kRoot = Path(__file__).resolve().parent if '__file__' in globals() else None  # None over ssh
-kZen5Hosts = {'linux0': 'linux0-hardware'}  # host: dashboard UID
+kZen5Hosts = {'linux0': 'linux0-hardware', 'linux2': 'linux2-zen5-counters'}  # host: dashboard UID
 kMainDatasource = 'dfdmpri8s8miob'  # the main VictoriaMetrics in Grafana
+kSynced = 'synced-computer.json'  # digests of the dashboards as last pushed or pulled
+
+
+def LoadSynced():
+    path = kRoot / kSynced
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+def SaveSynced(synced):
+    (kRoot / kSynced).write_text(json.dumps(dict(sorted(synced.items())), indent=2) + '\n')
 
 
 def Zen5Dashboards():
@@ -80,6 +92,10 @@ def Uid(document):
 
 def Comparable(document):
     return json.dumps(document, sort_keys=True)
+
+
+def Digest(document):
+    return hashlib.sha256(Comparable(document).encode()).hexdigest()
 
 
 def Remote(request):
@@ -128,12 +144,10 @@ def Remote(request):
             if others == [target]:
                 report.append(f'unchanged  {name}')
                 continue
-        elif current is not None and not request['generated'].get(name):
-            # The title is the repository's; any other difference is an edit.
-            mine = dict(document, spec=dict(document['spec'], title=None)) if 'spec' in document else document
-            theirs = dict(current, spec=dict(current.get('spec', {}), title=None))
-            if Comparable(mine) != Comparable(theirs) and others == [target]:
-                conflicts.append(name)
+        elif (current is not None and others == [target] and not request['generated'].get(name)
+              and Digest(current) != request['synced'].get(name)):
+            # Grafana holds something other than what was last pushed or pulled.
+            conflicts.append(name)
         writes[target] = document
         report.append(f'{"update" if target in live else "create"}     {name}'
                       + ''.join(f' (moved from {os.path.relpath(p, org)})' for p in others if p != target))
@@ -146,9 +160,6 @@ def Remote(request):
         else:  # Grafana shows the README but does not edit it
             report.append(f'{"update" if name in texts else "create"}     {name}')
             writes[os.path.join(folder, name)] = text
-    if conflicts and not request['force']:
-        raise SystemExit('Edited in Grafana, not in the repository: ' + ', '.join(conflicts)
-                         + '\nRun pull to keep the edits, or push -f to overwrite them.')
     if not request['dry']:
         os.makedirs(folder, exist_ok=True)
         for path, document in writes.items():
@@ -175,7 +186,8 @@ def main():
     parser.add_argument('host', nargs='?')
     args = parser.parse_args()
     request = {'action': args.action, 'org': kOrg, 'folder': kFolder,
-               'dry': args.dry, 'force': args.force, 'files': {}, 'generated': {}}
+               'dry': args.dry, 'force': args.force, 'files': {}, 'generated': {},
+               'synced': LoadSynced()}
     if args.action == 'push':
         request['files'] = RepositoryFiles()
         request['generated'] = {name: True for name in Zen5Dashboards()}
@@ -197,6 +209,7 @@ def main():
         report = Remote(request)
     if args.action == 'pull':
         generated = set(Zen5Dashboards())
+        synced = dict(request['synced'])
         for name, text in sorted(report.get('texts', {}).items()):
             path = kRoot / kFolder / name
             if path.exists() and path.read_text() == text:
@@ -212,6 +225,7 @@ def main():
                 continue
             path = kRoot / kFolder / name
             text = json.dumps(document, indent=2, ensure_ascii=False) + '\n'
+            synced[name] = Digest(document)
             if path.exists() and path.read_text() == text:
                 print(f'unchanged  {name}')
                 continue
@@ -219,9 +233,13 @@ def main():
                   + (' (dry run)' if args.dry else ''))
             if not args.dry:
                 path.write_text(text)
+        if not args.dry:
+            SaveSynced(synced)
     else:
         for line in report['report']:
             print(line + (' (dry run)' if args.dry and not line.startswith('unchanged') else ''))
+        if not args.dry:
+            SaveSynced({name: Digest(document) for name, document in request['files'].items()})
 
 
 if __name__ == '__main__':
