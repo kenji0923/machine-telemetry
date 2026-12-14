@@ -129,6 +129,13 @@ class HardwareCollectorTest(unittest.TestCase):
             with cpuinfo(6, 183, 'GenuineIntel'), self.assertRaises(RuntimeError):
                 C.verify_cpu(allow_unverified=True)
 
+    def test_restart_disables_then_enables_the_group(self):
+        group = object.__new__(C.CounterGroup)
+        group.fds = [7, 8]
+        with mock.patch.object(C.fcntl, 'ioctl') as ioctl:
+            group.restart()
+        self.assertEqual(ioctl.call_args_list, [mock.call(7, 0x2401, 1), mock.call(7, 0x2400, 1)])
+
     def test_cpu_list(self):
         self.assertEqual(C.cpu_list('0-2,7,10-11\n'), [0, 1, 2, 7, 10, 11])
 

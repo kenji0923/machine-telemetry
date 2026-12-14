@@ -105,6 +105,11 @@ class CounterGroup:
             raise RuntimeError(f'Unexpected event count: {self.name}')
         return values[1:]
 
+    def restart(self):
+        """Disables and enables the group, so the kernel programs the counters afresh."""
+        fcntl.ioctl(self.fds[0], 0x2401, 1)  # DISABLE, GROUP
+        fcntl.ioctl(self.fds[0], 0x2400, 1)  # ENABLE, GROUP
+
     def close(self):
         for fd in reversed(self.fds):
             os.close(fd)
@@ -350,6 +355,13 @@ def main():
                 raise RuntimeError('CPU topology changed; restarting counter discovery')
             after = [g.read() for g in groups]
             now, timestamp = time.monotonic(), time.time_ns()
+            # On the two-CCD Ryzen 9 9950X3D2 (linux2, kernels 6.12.0-124 and -264) the L3
+            # counters stop after the first interval unless an event on the L3 PMU is enabled
+            # again; restarting the groups after each read keeps them counting. The counts
+            # the kernel accumulates are kept, so the next delta is unaffected.
+            for group in groups:
+                if group.name.startswith('l3_'):
+                    group.restart()
             items, health = records(groups, before, after, now - previous)
             cpu_now = time.process_time()
             health.update(collector_cpu_percent=100 * (cpu_now - cpu_previous) / (now - previous),

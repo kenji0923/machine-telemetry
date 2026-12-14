@@ -66,6 +66,13 @@ there. See <a href="../../grafana/README.html">grafana/README.html</a>. For anot
 (<code>dfdmpri8s8miob</code>, the main database, in linux0's Grafana). Import the file in Grafana
 (Dashboards › New › Import).</p>
 
+<h2>Known issue: L3 counters on two-CCD CPUs</h2>
+<p>On linux2 (Ryzen 9 9950X3D2, two CCDs; kernels 6.12.0-124 and 6.12.0-264) the L3 counters counted
+only during the first interval and then read zero, although the kernel reported them enabled and running.
+They counted again whenever another process enabled an L3 event. The collector therefore disables and
+enables each L3 group after every read (<code>CounterGroup.restart</code>); the kernel keeps the accumulated
+counts, so the rates are unaffected. linux0 (one CCD) did not show the problem.</p>
+
 <h2>What linux0 showed</h2>
 <p>Ryzen 5 9600X (one CCD), 30 days from November 14 to December 14, 2026, checked on December 14:</p>
 <ul>

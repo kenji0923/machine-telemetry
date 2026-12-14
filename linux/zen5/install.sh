@@ -10,7 +10,8 @@
 # /var/lib/zen5-counters-install/before-<time>.
 #
 # Usage: install.sh [-n name] [-w url] [-a] [-p] [[user@]host]
-#   -n name  host label of the series (default: the target's short hostname)
+#   -n name  host label of the series (default: the name the target's Telegraf
+#            uses, else its short hostname in lower case without "laserlab")
 #   -w url   where the collector sends to (default:
 #            http://192.168.1.5:8080/telegraf, the Telegraf relay on linux0,
 #            which stores the counters in the main VictoriaMetrics and
@@ -69,7 +70,18 @@ readonly kUnit=/etc/systemd/system/zen5-counters.service
 readonly kDefaults=/etc/default/zen5-counters
 readonly kState=/var/lib/zen5-counters-install
 
-[[ -n "${NAME}" ]] || NAME="$(hostname -s | tr '[:upper:]' '[:lower:]')"
+# Default: the name the machine's Telegraf already uses (linux0 keeps it in
+# /etc/default/telegraf, install-basic.sh in its installation record), else
+# the short hostname in lower case without "laserlab".
+if [[ -z "${NAME}" && -r /etc/default/telegraf ]]; then
+  NAME="$(sed -n 's/^MACHINE_TELEMETRY_NAME=//p' /etc/default/telegraf | tr -d '"' | tail -1)"
+fi
+if [[ -z "${NAME}" && -r /var/lib/machine-telemetry/installation.json ]]; then
+  NAME="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["machine_name"])' \
+    /var/lib/machine-telemetry/installation.json 2>/dev/null || true)"
+fi
+[[ -n "${NAME}" ]] || NAME="$(hostname -s | tr '[:upper:]' '[:lower:]' | sed 's/^laserlab//')"
+[[ "${NAME}" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]{0,62}$ ]] || { echo "Invalid name: ${NAME}" >&2; exit 1; }
 args=()
 [[ "${ALLOW}" == 1 ]] && args+=(--allow-unverified-model)
 
