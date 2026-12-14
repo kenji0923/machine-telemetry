@@ -1,0 +1,6 @@
+{
+  "version": "1.38.4",
+  "url": "https://dl.influxdata.com/telegraf/releases/telegraf-1.38.4-1.x86_64.rpm",
+  "sha256": "bbd9fb9cc2c7fe09182f19c40361087a7a7a8a6ee3a837fd640f116349a93ad0",
+  "filename": "telegraf-1.38.4-1.x86_64.rpm"
+}

@@ -72,7 +72,8 @@ and is enabled at boot. Its installation receipt and configuration backups are i
 <code>/var/lib/machine-telemetry/</code>.</p>
 
 <h2>Standalone Linux installation</h2>
-<p>linux1 uses the verified official RPM recorded in <a href="deployment/telegraf-linux-release.json">telegraf-linux-release.json</a>.
+<p>To add a Linux machine, run <code>linux/install-basic.sh [-n name] [[user@]host]</code> from this repository: it downloads and checks the RPM, sends it with the installer to the machine (over ssh when a host is given), and installs there with sudo. The name defaults to the hostname without “LaserLab” in lower case (LaserLabLinux2 → linux2).</p>
+<p>linux1 uses the verified official RPM recorded in <a href="config/telegraf-linux-release.json">config/telegraf-linux-release.json</a>.
 The installer <code>scripts/install_linux_collector.py</code> checks the hostname and checksum,
 refuses unmanaged installations, validates all nine inputs as the service account, backs up the
 configuration, and enables the service. Its source directory needs the RPM, the release manifest
