@@ -1,0 +1,29 @@
+[Unit]
+Description=VictoriaMetrics process history (30 day retention)
+After=network.target
+
+[Service]
+User=victoriametrics
+Group=victoriametrics
+ExecStart=/usr/local/bin/victoria-metrics-prod -storageDataPath=/var/lib/victoria-metrics-process-history -retentionPeriod=30d -httpListenAddr=127.0.0.1:8429 -memory.allowedBytes=128MiB -search.maxMemoryPerQuery=32MiB -search.maxConcurrentRequests=2 -search.maxWorkersPerQuery=2 -search.latencyOffset=0s -selfScrapeInterval=10s
+Restart=on-failure
+RestartSec=5
+StateDirectory=victoria-metrics-process-history
+StateDirectoryMode=0750
+UMask=0027
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryHigh=384M
+MemoryMax=512M
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

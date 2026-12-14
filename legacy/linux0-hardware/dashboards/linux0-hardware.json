@@ -1,0 +1,1265 @@
+{
+  "id": null,
+  "uid": "linux0-hardware",
+  "title": "Linux0 Hardware Bottlenecks",
+  "description": "CPU pipeline estimates, L3 cache and DRAM bandwidth from Zen 5 performance counters.",
+  "tags": [
+    "telemetry",
+    "linux",
+    "hardware"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 41,
+  "version": 0,
+  "editable": false,
+  "graphTooltip": 1,
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Last hardware sample age",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "lag(hw_collector_interval_seconds{host=\"linux0\"}[30d])",
+          "legendFormat": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "noValue": "No valid samples",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "CPU counters",
+      "description": "",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hw_collector_core_complete{host=\"linux0\"}",
+          "legendFormat": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "No valid samples",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Incomplete",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Available",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "DRAM counters",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hw_collector_dram_complete{host=\"linux0\"}",
+          "legendFormat": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "No valid samples",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Incomplete",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Available",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "L3 counters",
+      "description": "",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hw_collector_l3_complete{host=\"linux0\"}",
+          "legendFormat": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "No valid samples",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Incomplete",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Available",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "text",
+      "title": "Reading these measurements",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 5
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**10-second counter intervals \u00b7 30-day retention \u00b7 all processes, whole machine.** DRAM bandwidth is estimated from UMC read/write CAS counts \u00d7 64 bytes. It is not attributed to individual programs. Compare with the process-history dashboard.\n\nCPU usage alone cannot separate computation from memory stalls. Pipeline percentages are AMD dispatch-slot estimates, not elapsed-time percentages. Non-memory backend stalls also include dependencies and execution-resource limits. Memory stalls can be latency-related even at low bandwidth. There is no measured sustainable-bandwidth ceiling yet, so this dashboard does not label bandwidth saturation. L3 misses include coherence/state-change requests; cache misses \u00d7 64 is not DRAM bandwidth.\n\nCounter groups running less than 95% of enabled time are omitted. Missing data is never filled with zero. Check sample age, coverage and delivery errors before interpreting a quiet graph."
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "DRAM bandwidth \u2014 whole machine",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hw_dram_read_bytes_per_second{host=\"linux0\",controller=\"total\"}",
+          "legendFormat": "Read",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "hw_dram_write_bytes_per_second{host=\"linux0\",controller=\"total\"}",
+          "legendFormat": "Write",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "C",
+          "expr": "hw_dram_total_bytes_per_second{host=\"linux0\",controller=\"total\"}",
+          "legendFormat": "Read + write",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "noValue": "No valid samples",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Backend stalls \u2014 slot estimates",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hw_cpu_backend_memory_percent{host=\"linux0\",cpu=\"total\"}",
+          "legendFormat": "Memory subsystem",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "hw_cpu_backend_cpu_percent{host=\"linux0\",cpu=\"total\"}",
+          "legendFormat": "Non-memory backend",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "C",
+          "expr": "hw_cpu_backend_total_percent{host=\"linux0\",cpu=\"total\"}",
+          "legendFormat": "All backend stalls",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "noValue": "No valid samples",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "DRAM bandwidth by controller",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hw_dram_total_bytes_per_second{host=\"linux0\",controller!=\"total\"}",
+          "legendFormat": "{{controller}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "noValue": "No valid samples",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "CPU execution / I/O wait",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 17,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dfdmpri8s8miob"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 - cpu_usage_idle{host=\"linux0\",cpu=\"cpu-total\"} - cpu_usage_iowait{host=\"linux0\",cpu=\"cpu-total\"}",
+          "legendFormat": "Executing",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dfdmpri8s8miob"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "cpu_usage_iowait{host=\"linux0\",cpu=\"cpu-total\"}",
+          "legendFormat": "I/O wait",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dfdmpri8s8miob"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "noValue": "No valid samples",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Instructions per cycle",
+      "description": "IPC alone is not a memory-bottleneck test. SMT and instruction mix affect it.",
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hw_cpu_ipc{host=\"linux0\",cpu=\"total\"}",
+          "legendFormat": "Cycle-weighted IPC",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "No valid samples",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "L3 cache accesses / misses",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 25,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hw_l3_accesses_per_second{host=\"linux0\",domain=\"total\"}",
+          "legendFormat": "Accesses",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "hw_l3_misses_per_second{host=\"linux0\",domain=\"total\"}",
+          "legendFormat": "Misses",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "noValue": "No valid samples",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "L3 miss percentage",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hw_l3_miss_percent{host=\"linux0\",domain=\"total\"}",
+          "legendFormat": "L3 misses / accesses",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "noValue": "No valid samples",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "RAM available / swap used",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 33,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dfdmpri8s8miob"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "mem_available{host=\"linux0\"}",
+          "legendFormat": "RAM available",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dfdmpri8s8miob"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "swap_used{host=\"linux0\"}",
+          "legendFormat": "Swap used",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dfdmpri8s8miob"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "noValue": "No valid samples",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "CPU IPC by logical CPU",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hw_cpu_ipc{host=\"linux0\",cpu!=\"total\"}",
+          "legendFormat": "CPU {{cpu}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "No valid samples",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Memory stalls by logical CPU",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 41,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hw_cpu_backend_memory_percent{host=\"linux0\",cpu!=\"total\"}",
+          "legendFormat": "CPU {{cpu}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "noValue": "No valid samples",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Counter scheduling coverage",
+      "description": "At least 0.95 is required. Competing profilers can cause multiplexing.",
+      "gridPos": {
+        "x": 0,
+        "y": 49,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hw_counter_running_ratio{host=\"linux0\"}",
+          "legendFormat": "{{group}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "noValue": "No valid samples",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "Collector CPU usage",
+      "description": "Collector CPU accounting; does not measure application slowdown.",
+      "gridPos": {
+        "x": 12,
+        "y": 49,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hw_collector_collector_cpu_percent{host=\"linux0\"}",
+          "legendFormat": "Collector (% of one logical CPU)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "noValue": "No valid samples",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "Delivery queue / errors",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 57,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hw_collector_pending_batches{host=\"linux0\"}",
+          "legendFormat": "Pending batches",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "hw_collector_delivery_errors_total{host=\"linux0\"}",
+          "legendFormat": "Delivery errors (cumulative)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "C",
+          "expr": "hw_collector_dropped_batches_total{host=\"linux0\"}",
+          "legendFormat": "Dropped batches (cumulative)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "No valid samples",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Actual collection interval",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 57,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hw_collector_interval_seconds{host=\"linux0\"}",
+          "legendFormat": "Interval",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "noValue": "No valid samples",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        }
+      }
+    }
+  ],
+  "links": [
+    {
+      "title": "Computer",
+      "type": "link",
+      "url": "/d/kslhk2w/computer",
+      "keepTime": true
+    },
+    {
+      "title": "Process history",
+      "type": "link",
+      "url": "/d/linux0-process-history",
+      "keepTime": true
+    }
+  ]
+}

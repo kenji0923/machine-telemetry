@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MachineTelemetry — Operations guide</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;max-width:980px;margin:40px auto;padding:0 24px;color:#182334;background:#f7f9fc}
+h1,h2{line-height:1.2}h2{margin-top:2em}a{color:#1256a0}code,pre{font-family:ui-monospace,monospace;font-size:.9em}
+pre{background:#e9eef5;border-radius:6px;padding:16px;overflow:auto}table{border-collapse:collapse;width:100%;background:white}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #d9e0e8}th{background:#e9eef5}.note{border-left:4px solid #377cc0;padding:8px 16px;background:white}
+</style>
+<h1>MachineTelemetry</h1>
+<p><em>The <code>deployment/</code> records referred to below (verification results, exports and investigations of the lab machines) are kept on the machine where this repository was written and are not in git.</em></p>
+
+<p>Telegraf collects machine health on Linux and Windows every 10 seconds. All machines use the same
+metric names and a configurable <code>host</code> label. Windows services start automatically and restart
+after a failure. Version: <strong>Telegraf 1.38.4</strong>, matching the existing Linux installation.</p>
+
+<h2>Deployed machines</h2>
+<table>
+<tr><th>Metric name</th><th>Operating-system hostname</th><th>Platform</th><th>Private address</th></tr>
+<tr><td>linux0</td><td>LaserLabLinux0</td><td>AlmaLinux 10.2</td><td>192.168.1.5</td></tr>
+<tr><td>linux1</td><td>LaserLabLinux1</td><td>AlmaLinux 9.8</td><td>192.168.1.36</td></tr>
+<tr><td>gen0</td><td>LaserLabGen0</td><td>Windows 11 Enterprise</td><td>192.168.1.1</td></tr>
+<tr><td>gen1</td><td>LaserLabGen1</td><td>Windows 11 Enterprise</td><td>192.168.1.2</td></tr>
+<tr><td>micro0</td><td>LaserLabMicro0</td><td>Windows 11 Pro</td><td>192.168.1.3</td></tr>
+<tr><td>micro1</td><td>LaserLabMicro1</td><td>Windows 11 Pro</td><td>192.168.1.4</td></tr>
+</table>
+<p>The configured telemetry name does not change the OS hostname. Names must be unique, 1–63 characters,
+beginning with a letter or digit, and may contain letters, digits, dots, underscores and hyphens.</p>
+
+<h2>Data flow and metrics</h2>
+<pre>Windows + linux1 Telegraf → http://192.168.1.5:8080/telegraf
+                            ↓
+                 Existing Linux Telegraf relay ← Linux machine inputs
+                            ↓
+              InfluxDB (telegraf bucket) + VictoriaMetrics
+                                                ↓
+                                  Grafana / Computer</pre>
+<p>The existing private-network relay and its outputs are reused. No new listening ports are opened on
+Windows. The Linux relay retains <code>omit_hostname = true</code>; only local machine input plugins receive
+<code>host=${MACHINE_TELEMETRY_NAME}</code> and <code>os=linux</code>. This preserves labels on forwarded
+Windows and experimental-instrument data.</p>
+<table>
+<tr><th>Measurements</th><th>Contents</th></tr>
+<tr><td><code>cpu</code></td><td>Total and per-core CPU percentages; dashboard usage = 100 − idle.</td></tr>
+<tr><td><code>mem</code></td><td>Used, available and total memory; percentage used.</td></tr>
+<tr><td><code>disk</code></td><td>Capacity, free space and usage by mount point / drive.</td></tr>
+<tr><td><code>diskio</code></td><td>Cumulative read/write bytes and operations; dashboard derives rates per disk.</td></tr>
+<tr><td><code>net</code></td><td>Cumulative network bytes, packets and errors by interface.</td></tr>
+<tr><td><code>system</code></td><td>Uptime and logical/physical CPU counts.</td></tr>
+<tr><td><code>swap</code></td><td>Linux swap or Windows page file accounting.</td></tr>
+<tr><td>Platform-specific</td><td>Linux keeps kernel/process statistics and load averages.
+Windows adds <code>win_system</code> process count, threads, processor queue length and context switches.</td></tr>
+</table>
+<p>Windows load averages are excluded. Memory and swap/page file accounting follow each OS's semantics.
+Windows services cannot generally see user-mapped network drives; local fixed drives are collected.
+The dashboard retains the existing filesystem exclusions and Linux network-share visibility.</p>
+
+<h2>Change a machine name</h2>
+<p>On linux0 (the relay), edit <code>MACHINE_TELEMETRY_NAME</code> in <code>/etc/default/telegraf</code> and restart
+<code>telegraf</code>, or run the validated installer:</p>
+<pre>sudo python3 scripts/configure_linux.py --machine-name linux0 --apply</pre>
+<p>Omit <code>--apply</code> to validate without changing the service. The installer preserves existing
+outputs/listeners, adds local tags and network collection, backs up both changed files, and restores them
+if installation fails. It is intended for this existing Linux relay. Other Linux installations can use
+the standalone template below.</p>
+<p>On linux1, edit <code>hostname</code> in <code>/etc/telegraf/telegraf.conf</code>, validate with
+<code>sudo -u telegraf telegraf --config /etc/telegraf/telegraf.conf --test</code>, then run
+<code>sudo systemctl restart telegraf</code>. It runs as the unprivileged <code>telegraf</code> account
+and is enabled at boot. Its installation receipt and configuration backups are in
+<code>/var/lib/machine-telemetry/</code>.</p>
+
+<h2>Standalone Linux installation</h2>
+<p>linux1 uses the verified official RPM recorded in <a href="deployment/telegraf-linux-release.json">telegraf-linux-release.json</a>.
+The installer <code>scripts/install_linux_collector.py</code> checks the hostname and checksum,
+refuses unmanaged installations, validates all nine inputs as the service account, backs up the
+configuration, and enables the service. Its source directory needs the RPM, the release manifest
+named <code>release.json</code>, and <code>config/telegraf-linux.conf.in</code>.</p>
+<p>linux1 was installed on November 3, 2026 at 12:30 EST. Shared metrics, continuous samples,
+InfluxDB delivery and all 14 existing dashboard queries were verified. No dashboard edit was needed.</p>
+<p>On AlmaLinux 9, the vendor unit's optional <code>ImportCredential</code> directive is ignored by
+the older systemd version. This collector does not use systemd credential imports; collection and
+delivery have been verified.</p>
+<p>On Windows, edit <code>hostname</code> in
+<code>C:\Program Files\MachineTelemetry\telegraf.conf</code>, then validate and restart from an administrator PowerShell:</p>
+<pre>&amp; 'C:\Program Files\MachineTelemetry\telegraf.exe' --config 'C:\Program Files\MachineTelemetry\telegraf.conf' --test
+Restart-Service telegraf</pre>
+<p>Past samples retain the old name; renaming does not rewrite history. The dashboard's machine selector
+discovers new names automatically.</p>
+<p>The Linux0 process collector also reads <code>MACHINE_TELEMETRY_NAME</code> from
+<code>/etc/default/telegraf</code>. After renaming Linux0, restart
+<code>telegraf-process-history</code> and update the <code>host="linux0"</code> selectors in its
+dedicated dashboard to the new name.</p>
+
+<h2>Linux0 process history</h2>
+<p>For CPU pipeline, L3 cache and DRAM bandwidth monitoring, see the
+<a href="linux/zen5/README.html">Zen 5 hardware counter guide</a>; the Grafana folder “Computer” and the tool that writes it are described in <a href="grafana/README.html">grafana/README.html</a> (<code>linux/zen5/</code>; the files of the original linux0 installation are in <code>legacy/linux0-hardware/</code>).
+<a href="http://140.247.108.25:3000/d/linux0-hardware">Linux0 Hardware Bottlenecks</a> has been recording
+every 10 seconds since November 4, 2026 at 11:11 EST, with 30-day retention. All 27 dashboard queries
+and the first 100 samples were verified with complete CPU/L3/UMC coverage and no delivery errors.</p>
+<p><a href="http://140.247.108.25:3000/d/linux0-process-history">Linux0 Process History</a>
+records user-space processes every <strong>10 seconds</strong> and keeps <strong>30 days</strong> of history.
+Collection began on November 3, 2026 at 13:27 EST. It cannot reconstruct process history from before installation.</p>
+<p class="note">Published and read back on November 3, 2026 at 13:34 EST: 22 English panels,
+dashboard revision 1, with a link added to the current Computer dashboard (revision 19).
+Grafana's datasource proxy successfully returned live process measurements. Final verification
+at 13:35 EST found 291 recorded processes, zero permission gaps and all 26 dashboard queries working.</p>
+<p>Recorded fields include RSS, anonymous resident memory, private anonymous swap, virtual memory,
+storage read/write bytes, logical read/write bytes, CPU time, minor/major page faults, thread count,
+D-state status, parent PID and start time. Each series identifies the user, program name, PID,
+boot ID and process start ticks. PID reuse and machine reboots cannot merge separate process instances.
+Command lines and environment variables are not collected.</p>
+<ol>
+<li>Open <em>Computer</em> and follow <em>Linux0 process history</em>, or use the direct link above.</li>
+<li>Set the time range to the minutes before the freeze. Check <em>Last process sample age</em>
+and the coverage panels to establish where reliable recording ends.</li>
+<li>Compare <em>Peak RSS</em>, <em>Peak swap</em>, <em>Storage bytes read</em> and
+<em>Storage bytes written</em>. These rankings include processes that have already exited.</li>
+<li>Filter by <em>User</em>, <em>Program</em> and <em>PID</em>. Compare the process curves,
+major faults and D-state count against machine memory availability and CPU I/O wait.
+<em>Started (UTC)</em> distinguishes instances with a reused PID.</li>
+</ol>
+<p>Processes that start and finish between samples may be missed. RSS from <code>/proc/PID/status</code>
+is approximate and includes shared pages; do not sum RSS to estimate total physical RAM usage.
+<code>VmSwap</code> excludes shared-memory swap. Storage I/O counters include waited-for children,
+so summing parent and child counters can double-count I/O. Logical I/O includes cached reads and pipes.
+Counter changes before a process's first sample or after its final sample are not fully observable.
+An entirely frozen kernel or blocked storage may prevent the last samples from being saved.</p>
+<table>
+<tr><th>Component</th><th>Location / limits</th></tr>
+<tr><td>Collector service</td><td><code>telegraf-process-history.service</code>, user <code>telegraf</code>;
+256 MiB memory cap, 25% of one CPU maximum. Process-read capabilities apply only to this service.</td></tr>
+<tr><td>Collector configuration</td><td><code>/etc/machine-telemetry/process-history.conf</code>,
+<code>/opt/machine-telemetry/collect_processes.py</code></td></tr>
+<tr><td>History database</td><td><code>victoriametrics-process-history.service</code>,
+<code>127.0.0.1:8429</code>, <code>/var/lib/victoria-metrics-process-history</code>;
+30-day retention, 128 MiB cache budget, 512 MiB service memory cap.</td></tr>
+<tr><td>Grafana datasource</td><td>UID <code>linux0-process-history</code>;
+<code>/etc/grafana/provisioning/datasources/machine-telemetry-process-history.yaml</code>.</td></tr>
+<tr><td>Local recovery copy</td><td><code>/var/lib/machine-telemetry-process-history/samples*.influx</code>;
+one active file and eight archives of approximately 64 MB each (about 576 MB total).
+The time covered depends on process count and churn.</td></tr>
+</table>
+<p>The dedicated history database avoids adding rapidly changing PID series to the existing
+100-year machine/instrument database. Both new services start automatically at boot. The original
+Telegraf relay and its outputs are unchanged.</p>
+<p>Verify current collection, full cross-user I/O coverage and all dashboard queries:</p>
+<pre>python3 scripts/verify_process_history.py
+systemctl status telegraf-process-history victoriametrics-process-history
+journalctl -u telegraf-process-history -u victoriametrics-process-history --since '10 minutes ago'</pre>
+<p>If database delivery was interrupted, replay the retained local samples after recovery.
+Original timestamps and process identities are preserved. Replaying already-present points does
+not represent new process activity. This is a bounded recovery copy, not a guaranteed crash-proof log:</p>
+<pre>sudo python3 scripts/replay_process_history.py --since-hours 24</pre>
+<p>Installation and backup metadata are under <code>/var/lib/machine-telemetry-process-history-install</code>.
+The installer refuses unmanaged service files, validates process access under the service account,
+and restores prior service configurations if installation fails. To stop this feature while preserving history:</p>
+<pre>sudo systemctl disable --now telegraf-process-history victoriametrics-process-history</pre>
+<p>To install/update the prepared services and publish the dashboard:</p>
+<pre>sudo python3 scripts/install_process_history.py
+sudo python3 scripts/provision_process_datasource.py
+python3 scripts/publish_process_dashboard.py</pre>
+<p>Datasource provisioning briefly restarts Grafana and does not require changing the Grafana user's
+permissions. The dashboard publisher prompts for credentials without saving them, verifies Grafana's
+actual datasource query, saves dashboard backups and adds a link to the current Computer dashboard.
+The publication receipt is <code>deployment/process-history-grafana.json</code>.
+The English dashboard source is <code>dashboards/linux0-process-history.json</code>.</p>
+<p>Validation includes PID reuse/reboot isolation, sampling races, permission gaps, no command-line
+collection, and a real process whose RSS and 32 MiB storage read/write counters remained queryable
+after exit. See <code>deployment/process-history-integration.json</code> and
+<code>deployment/process-history-verification.json</code>.</p>
+
+<h2>Off-host process history backup</h2>
+<p>The backup destination is <strong>FAS PHYSICS FanGroup 2025 / Data / SchiffMoment / computer /
+2026-11-03_Linux0ProcessMonitor</strong>. It is also visible on Linux0 under
+<code>/mnt/LaserLabData2/GoogleDrive/Data/SchiffMoment/computer/2026-11-03_Linux0ProcessMonitor</code>.</p>
+<p>The Google Drive API names the shared drive <code>FAS/PHYSICS/FanGroup/2025</code>.
+<a href="https://drive.google.com/drive/folders/1-5z1A94ihh9px7DsgXM-eQYEGI-YkiTI">Open the verified backup folder</a>.</p>
+<p class="note">Installed November 3, 2026. The initial cloud backup and the automatic 14:00 EST run
+both passed checksum verification. That automatic run preserved data through 13:59 EST and used
+about 51 MiB peak memory. Collection and the history database remained running with zero restarts.
+See <code>deployment/process-backup-verification.json</code>.</p>
+<p><code>process-history-backup.timer</code> runs every five minutes. The job exports process history
+and Linux0 machine metrics, uploads compressed windows directly through rclone, and verifies the
+Google Drive object's MD5 and size. It advances its checkpoint only after both the archive and
+<code>latest.json</code> are verified on Google Drive. The mounted drive's local cache is not used
+as proof of off-host persistence.</p>
+<p>Archives are retained for 35 days; expired files created by this job are moved to Drive Trash after
+a successful backup. Configuration archives, the matching VictoriaMetrics runtime and recovery tools
+are preserved. Unrelated files and credentials are excluded. Under normal conditions the remote copy
+lags by up to about six minutes plus upload time. Failed runs retry from the confirmed checkpoint;
+Linux0 must be running and connected for new transfers.</p>
+<pre>sudo python3 scripts/install_process_backup.py
+systemctl list-timers process-history-backup.timer
+cat /var/lib/machine-telemetry-process-backup/status.json</pre>
+<p>The installer verifies the shared-drive name and destination folder identity before writing, runs
+the first backup under the real service limits, and enables the timer only after cloud verification
+succeeds. It uses the existing root-owned rclone connection without copying its tokens. Service limits:
+192 MiB RAM, 25% of one CPU, low CPU/I/O priority, and a four-minute run timeout.</p>
+<p>See <a href="docs/process-backup-restore.html">backup and recovery instructions</a> (also uploaded as
+<code>Recovery.html</code>). Native exports were restored into independent temporary databases; RSS
+sample counts, swap values and machine memory sample counts matched the source, including a repeated
+import with deduplication. The test receipt is <code>deployment/process-backup-integration.json</code>.</p>
+
+<h2>Deploy or update Windows</h2>
+<p>The official archive URL and SHA-256 are pinned in
+<a href="deployment/telegraf-release.json">telegraf-release.json</a>. The installer validates the checksum,
+tests all eight input measurement families, checks the expected hostname and refuses to overwrite an
+unmanaged Telegraf service. Existing managed configuration and executable are backed up before replacement.</p>
+<pre>python3 scripts/deploy_windows.py gen0 --archive /tmp/telegraf-1.38.4_windows_amd64.zip --prepare-only
+python3 scripts/deploy_windows.py gen0 --archive /tmp/telegraf-1.38.4_windows_amd64.zip</pre>
+<p>Repeat for <code>gen1</code>, <code>micro0</code> and <code>micro1</code>. Direct Windows installation is also supported:
+copy <code>scripts</code>, <code>config</code> and <code>deployment/telegraf-release.json</code> together, then run
+<code>Install-Windows.ps1 -MachineName gen0 -ExpectedHostname LaserLabGen0</code> as administrator.
+Reinstalling renders the template afresh; keep intended custom settings in the template.</p>
+<p>Service: <code>telegraf</code>. Program/configuration: <code>C:\Program Files\MachineTelemetry</code>.
+Logs, deployment source and backups: <code>C:\ProgramData\MachineTelemetry</code>. Logs rotate daily
+or at 10 MB and retain three archives. Only telemetry services are modified; lab-control applications
+and hardware queues are not changed.</p>
+
+<h2>Grafana</h2>
+<p>Existing dashboard: <a href="http://140.247.108.25:3000/d/kslhk2w/computer">Computer</a>, UID
+<code>kslhk2w</code>, VictoriaMetrics datasource <code>dfdmpri8s8miob</code>.
+The reviewed English definition is <a href="dashboards/computer-english.json">computer-english.json</a>.
+It preserves the original eight panels and adds report age, uptime, disk I/O, network traffic and processes.</p>
+<p class="note">Published and read back successfully on November 3, 2026 at 12:18:50 EST,
+dashboard revision 12. The original URL is unchanged.</p>
+<p>Grafana's database is <code>/var/lib/grafana/grafana.db</code>. File provisioning is configured under
+<code>/etc/grafana/provisioning/dashboards/</code>. Do not edit the live SQLite database manually.</p>
+<pre>sudo python3 scripts/export_grafana.py
+python3 scripts/translate_computer_dashboard.py
+python3 scripts/publish_dashboard.py</pre>
+<p>The publisher prompts for Grafana credentials locally (without saving them), or accepts
+<code>--token-file /path/to/token</code> / <code>GRAFANA_TOKEN</code>. It checks the current dashboard version,
+preserves its folder, backs it up, publishes via the HTTP API and reads it back to verify the change.
+The publication receipt is saved to <code>deployment/grafana-publication.json</code> on success.
+If the live dashboard has changed, re-export and review before publishing.</p>
+<p>Historical samples without a <code>host</code> are labelled <strong>Unnamed machine</strong>.
+Report age above 60 seconds indicates stale telemetry. A machine absent for more than the 30-day
+lookback is absent from the added report-age panel, not healthy. No alert notification rules are installed.</p>
+<p><a href="dashboards/machine-telemetry.json">machine-telemetry.json</a> is an optional portable English
+dashboard with a datasource selector; the main deployment updates <em>Computer</em>.</p>
+
+<h2>Verification and recovery</h2>
+<p>Verification receipts are stored under <code>deployment/</code>: Windows service state,
+all shared metric families across the six hosts, sample freshness and dashboard query checks.
+Every shared metric family was observed in VictoriaMetrics; uptime from all six hosts was also
+queried successfully from InfluxDB. Check the receipt timestamps when assessing freshness.</p>
+<pre>systemctl status telegraf
+journalctl -u telegraf --since '10 minutes ago'
+# Windows administrator PowerShell
+Get-Service telegraf
+Get-Content 'C:\ProgramData\MachineTelemetry\telegraf.log' -Tail 60</pre>
+<p>Linux backups use <code>.machine-telemetry-*.bak</code> beside the original configuration and environment
+files. To roll back, restore the matching pair with their original owner/mode, run <code>restorecon</code>
+on the restored files, and restart Telegraf. Windows backups are in timestamped <code>backup-*</code>
+directories. Stop the telemetry service before restoring a configuration/executable, then start it again.</p>
+<p>To remove a newly installed Windows collector while keeping its files and history:</p>
+<pre>Stop-Service telegraf
+&amp; 'C:\Program Files\MachineTelemetry\telegraf.exe' service uninstall</pre>
+<p>Grafana also retains dashboard revision history. The publisher saves the prior API response to
+<code>deployment/grafana-before-*.json</code>; restore that revision using Grafana's normal history UI.</p>
+
+<h2>References</h2>
+<ul>
+<li><a href="https://github.com/influxdata/telegraf/releases/tag/v1.38.4">Official Telegraf 1.38.4 release and checksums</a></li>
+<li><a href="https://github.com/influxdata/telegraf/blob/v1.38.4/docs/WINDOWS_SERVICE.md">Windows service setup</a></li>
+<li><a href="https://docs.victoriametrics.com/metricsql/">VictoriaMetrics MetricsQL, including report-age queries</a></li>
+</ul>
+</html>

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+# Records of deployments and investigations on the lab machines (process lists,
+# logs, raw exports). They stay on this machine and are not published.
+deployment/*
+!deployment/update-windows-filter.ps1

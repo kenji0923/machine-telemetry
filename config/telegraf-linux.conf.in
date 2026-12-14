@@ -1,0 +1,32 @@
+# Standalone Linux collector. Do not add this to the existing relay configuration.
+# Replace @MACHINE_NAME@ and @RELAY_URL@ before use.
+[global_tags]
+  os = "linux"
+[agent]
+  hostname = "@MACHINE_NAME@"
+  omit_hostname = false
+  interval = "10s"
+  round_interval = true
+  flush_interval = "10s"
+  flush_jitter = "1s"
+  metric_batch_size = 1000
+  metric_buffer_limit = 10000
+[[outputs.http]]
+  url = "@RELAY_URL@"
+  method = "POST"
+  timeout = "5s"
+  data_format = "influx"
+[[inputs.cpu]]
+  percpu = true
+  totalcpu = true
+  collect_cpu_time = false
+[[inputs.mem]]
+[[inputs.disk]]
+  ignore_fs = ["tmpfs", "devtmpfs", "devfs", "iso9660", "overlay", "aufs", "squashfs"]
+[[inputs.diskio]]
+  skip_serial_number = true
+[[inputs.net]]
+[[inputs.swap]]
+[[inputs.system]]
+[[inputs.kernel]]
+[[inputs.processes]]

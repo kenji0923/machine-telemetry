@@ -1,0 +1,27 @@
+[Unit]
+Description=Verified Google Drive backup of Linux0 process history
+Wants=network-online.target
+After=network-online.target victoriametrics-process-history.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/machine-telemetry/backup_process_history.py
+StateDirectory=machine-telemetry-process-backup
+StateDirectoryMode=0755
+UMask=0077
+TimeoutStartSec=240
+MemoryMax=192M
+CPUQuota=25%
+Nice=15
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/root/.config/rclone
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+

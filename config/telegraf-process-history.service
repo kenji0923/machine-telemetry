@@ -1,0 +1,35 @@
+[Unit]
+Description=Linux process memory, swap and I/O history
+After=network.target victoriametrics-process-history.service
+Wants=victoriametrics-process-history.service
+
+[Service]
+User=telegraf
+Environment=MACHINE_TELEMETRY_NAME=linux0
+EnvironmentFile=-/etc/default/telegraf
+ExecStart=/usr/bin/telegraf --config /etc/machine-telemetry/process-history.conf
+Restart=on-failure
+RestartSec=5
+StateDirectory=machine-telemetry-process-history
+StateDirectoryMode=0750
+UMask=0027
+# Required to read /proc/PID/io across user IDs. Applied only to this service.
+AmbientCapabilities=CAP_SYS_PTRACE CAP_DAC_READ_SEARCH
+CapabilityBoundingSet=CAP_SYS_PTRACE CAP_DAC_READ_SEARCH
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryHigh=192M
+MemoryMax=256M
+CPUQuota=25%
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

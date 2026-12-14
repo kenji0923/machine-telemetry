@@ -1,0 +1,148 @@
+{
+  "cpu": {
+    "vendor": "AuthenticAMD",
+    "family": 26,
+    "model": 68
+  },
+  "upstream_commit": "eda39f98bbc5ce8b7b0be10193d2de38ed59da6c",
+  "definitions": [
+    {
+      "source": "https://raw.githubusercontent.com/torvalds/linux/eda39f98bbc5ce8b7b0be10193d2de38ed59da6c/tools/perf/pmu-events/arch/x86/amdzen5/pipeline.json",
+      "definition": {
+        "MetricName": "total_dispatch_slots",
+        "BriefDescription": "Total dispatch slots (up to 8 instructions can be dispatched in each cycle).",
+        "MetricExpr": "8 * ls_not_halted_cyc",
+        "ScaleUnit": "1slots"
+      }
+    },
+    {
+      "source": "https://raw.githubusercontent.com/torvalds/linux/eda39f98bbc5ce8b7b0be10193d2de38ed59da6c/tools/perf/pmu-events/arch/x86/amdzen5/pipeline.json",
+      "definition": {
+        "MetricName": "backend_bound",
+        "BriefDescription": "Percentage of dispatch slots that remained unused because of backend stalls.",
+        "MetricExpr": "d_ratio(de_no_dispatch_per_slot.backend_stalls, total_dispatch_slots)",
+        "MetricGroup": "PipelineL1",
+        "ScaleUnit": "100%slots"
+      }
+    },
+    {
+      "source": "https://raw.githubusercontent.com/torvalds/linux/eda39f98bbc5ce8b7b0be10193d2de38ed59da6c/tools/perf/pmu-events/arch/x86/amdzen5/pipeline.json",
+      "definition": {
+        "MetricName": "backend_bound_by_memory",
+        "BriefDescription": "Percentage of dispatch slots that remained unused because of stalls due to the memory subsystem.",
+        "MetricExpr": "backend_bound * d_ratio(ex_no_retire.load_not_complete, ex_no_retire.not_complete)",
+        "MetricGroup": "PipelineL2;backend_bound_group",
+        "ScaleUnit": "100%slots"
+      }
+    },
+    {
+      "source": "https://raw.githubusercontent.com/torvalds/linux/eda39f98bbc5ce8b7b0be10193d2de38ed59da6c/tools/perf/pmu-events/arch/x86/amdzen5/pipeline.json",
+      "definition": {
+        "MetricName": "backend_bound_by_cpu",
+        "BriefDescription": "Percentage of dispatch slots that remained unused because of stalls not related to the memory subsystem.",
+        "MetricExpr": "backend_bound * (1 - d_ratio(ex_no_retire.load_not_complete, ex_no_retire.not_complete))",
+        "MetricGroup": "PipelineL2;backend_bound_group",
+        "ScaleUnit": "100%slots"
+      }
+    },
+    {
+      "source": "https://raw.githubusercontent.com/torvalds/linux/eda39f98bbc5ce8b7b0be10193d2de38ed59da6c/tools/perf/pmu-events/arch/x86/amdzen5/decode.json",
+      "definition": {
+        "EventName": "de_no_dispatch_per_slot.backend_stalls",
+        "EventCode": "0x1a0",
+        "BriefDescription": "In each cycle counts ops unable to dispatch because of back-end stalls.",
+        "UMask": "0x1e"
+      }
+    },
+    {
+      "source": "https://raw.githubusercontent.com/torvalds/linux/eda39f98bbc5ce8b7b0be10193d2de38ed59da6c/tools/perf/pmu-events/arch/x86/amdzen5/execution.json",
+      "definition": {
+        "EventName": "ex_no_retire.not_complete",
+        "EventCode": "0xd6",
+        "BriefDescription": "Cycles with no retire while the oldest op is waiting to be executed.",
+        "UMask": "0x02"
+      }
+    },
+    {
+      "source": "https://raw.githubusercontent.com/torvalds/linux/eda39f98bbc5ce8b7b0be10193d2de38ed59da6c/tools/perf/pmu-events/arch/x86/amdzen5/execution.json",
+      "definition": {
+        "EventName": "ex_no_retire.load_not_complete",
+        "EventCode": "0xd6",
+        "BriefDescription": "Cycles with no retire while the oldest op is waiting for load data.",
+        "UMask": "0xa2"
+      }
+    },
+    {
+      "source": "https://raw.githubusercontent.com/torvalds/linux/eda39f98bbc5ce8b7b0be10193d2de38ed59da6c/tools/perf/pmu-events/arch/x86/amdzen5/load-store.json",
+      "definition": {
+        "EventName": "ls_not_halted_cyc",
+        "EventCode": "0x76",
+        "BriefDescription": "Core cycles not in halt."
+      }
+    },
+    {
+      "source": "https://raw.githubusercontent.com/torvalds/linux/eda39f98bbc5ce8b7b0be10193d2de38ed59da6c/tools/perf/pmu-events/arch/x86/amdzen5/memory-controller.json",
+      "definition": {
+        "EventName": "umc_cas_cmd.rd",
+        "PublicDescription": "Number of CAS commands sent for reads.",
+        "EventCode": "0x0a",
+        "RdWrMask": "0x1",
+        "PerPkg": "1",
+        "Unit": "UMCPMC"
+      }
+    },
+    {
+      "source": "https://raw.githubusercontent.com/torvalds/linux/eda39f98bbc5ce8b7b0be10193d2de38ed59da6c/tools/perf/pmu-events/arch/x86/amdzen5/memory-controller.json",
+      "definition": {
+        "EventName": "umc_cas_cmd.wr",
+        "PublicDescription": "Number of CAS commands sent for writes.",
+        "EventCode": "0x0a",
+        "RdWrMask": "0x2",
+        "PerPkg": "1",
+        "Unit": "UMCPMC"
+      }
+    },
+    {
+      "source": "https://raw.githubusercontent.com/torvalds/linux/eda39f98bbc5ce8b7b0be10193d2de38ed59da6c/tools/perf/pmu-events/arch/x86/amdzen5/l3-cache.json",
+      "definition": {
+        "EventName": "l3_lookup_state.l3_miss",
+        "EventCode": "0x04",
+        "BriefDescription": "L3 cache misses.",
+        "UMask": "0x01",
+        "Unit": "L3PMC"
+      }
+    },
+    {
+      "source": "https://raw.githubusercontent.com/torvalds/linux/eda39f98bbc5ce8b7b0be10193d2de38ed59da6c/tools/perf/pmu-events/arch/x86/amdzen5/l3-cache.json",
+      "definition": {
+        "EventName": "l3_lookup_state.all_coherent_accesses_to_l3",
+        "EventCode": "0x04",
+        "BriefDescription": "L3 cache requests for all coherent accesses.",
+        "UMask": "0xff",
+        "Unit": "L3PMC"
+      }
+    },
+    {
+      "source": "https://raw.githubusercontent.com/torvalds/linux/eda39f98bbc5ce8b7b0be10193d2de38ed59da6c/tools/perf/pmu-events/arch/x86/amdzen5/recommended.json",
+      "definition": {
+        "MetricName": "umc_mem_read_bandwidth",
+        "BriefDescription": "Estimated memory read bandwidth.",
+        "MetricExpr": "(umc_cas_cmd.rd * 64) / 1e6 / duration_time",
+        "MetricGroup": "memory_controller",
+        "PerPkg": "1",
+        "ScaleUnit": "1MB/s"
+      }
+    },
+    {
+      "source": "https://raw.githubusercontent.com/torvalds/linux/eda39f98bbc5ce8b7b0be10193d2de38ed59da6c/tools/perf/pmu-events/arch/x86/amdzen5/recommended.json",
+      "definition": {
+        "MetricName": "umc_mem_write_bandwidth",
+        "BriefDescription": "Estimated memory write bandwidth.",
+        "MetricExpr": "(umc_cas_cmd.wr * 64) / 1e6 / duration_time",
+        "MetricGroup": "memory_controller",
+        "PerPkg": "1",
+        "ScaleUnit": "1MB/s"
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+# Zen 5 hardware counters (CPU pipeline, L3, DRAM bandwidth), installed by
+# install.sh. Settings in /etc/default/zen5-counters:
+#   MACHINE_TELEMETRY_NAME   host label of the series
+#   ZEN5_COUNTERS_WRITE_URL  where to send (Telegraf relay or a /write URL)
+[Unit]
+Description=Zen 5 CPU pipeline, L3 cache and DRAM bandwidth counters
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+EnvironmentFile=/etc/default/zen5-counters
+ExecStart=/usr/bin/python3 /opt/zen5-counters/collect_hardware.py --state-directory /var/lib/zen5-counters
+Restart=on-failure
+RestartSec=10
+StateDirectory=zen5-counters
+StateDirectoryMode=0750
+UMask=0027
+AmbientCapabilities=CAP_PERFMON
+CapabilityBoundingSet=CAP_PERFMON
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryHigh=48M
+MemoryMax=64M
+CPUQuota=5%
+CPUAccounting=true
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zen 5 hardware counters</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;max-width:960px;margin:40px auto;padding:0 24px;color:#182334;background:#f7f9fc}
+h1,h2{line-height:1.25}h2{margin-top:2em}a{color:#1256a0}code,pre{font-family:ui-monospace,monospace;font-size:.9em}
+pre{padding:16px;background:#e9eef5;overflow:auto;border-radius:6px}table{border-collapse:collapse;width:100%;background:white}
+td,th{padding:10px;border-bottom:1px solid #d9e0e8;text-align:left}.note{padding:12px 16px;border-left:4px solid #377cc0;background:white}
+</style>
+<h1>Zen 5 hardware counters</h1>
+<p>Finds out whether calculations on a Linux machine with an AMD Zen 5 CPU are limited by computation
+or by memory. Every 10 seconds the collector counts, for the whole machine, instructions and cycles,
+AMD's backend stall estimates (memory or not), L3 cache accesses and misses, and DRAM read/write
+bandwidth per memory controller. It uses the kernel's <code>perf_event_open</code> counting
+interface, as <code>perf stat</code> does, through Python's standard library: no perf, AMD uProf or
+change to the calculations is needed.</p>
+<p>This is an optional add-on to the basic machine telemetry (Telegraf): it is not installed by
+default, only on machines whose calculations you want to examine. The collector sends its values to
+the Telegraf relay on linux0 like the other telemetry, so they are stored in the main VictoriaMetrics
+(kept for 100 years) and InfluxDB, labelled <code>host</code> and <code>os=linux</code> like the
+Telegraf metrics. linux0 (12 threads) has 133 series at 10-second intervals, about 1 MB a day or
+0.3 GB a year in VictoriaMetrics; the number grows with the number of threads.</p>
+
+<table>
+<tr><th>File</th><th>What</th></tr>
+<tr><td><code>collect_hardware.py</code></td><td>The collector. <code>--probe</code> reads one interval and prints JSON.</td></tr>
+<tr><td><code>zen5-counters.service</code></td><td>systemd unit: a dynamic user with only <code>CAP_PERFMON</code>, 64 MiB, 5% of one CPU, nice 10.</td></tr>
+<tr><td><code>install.sh</code></td><td>Installs the two above on this machine or on <code>[user@]host</code> over ssh.</td></tr>
+<tr><td><code>build_dashboard.py</code></td><td>Writes the Grafana dashboard, with a host selector.</td></tr>
+<tr><td><code>hardware-events.json</code></td><td>The Zen 5 event definitions and formulae used, with their upstream sources.</td></tr>
+<tr><td><code>tests/</code></td><td>Unit tests: <code>python3 -m pytest tests</code>.</td></tr>
+</table>
+
+<h2>Install</h2>
+<p>Try the counters first. This installs nothing:</p>
+<pre>./install.sh -p                    # this machine
+./install.sh -p kshu@host          # another machine over ssh</pre>
+<p>Then install. The installer repeats the probe under the service's restrictions and stops without
+changing anything if a CPU, L3 or memory-controller counter does not work. It keeps files it replaces in
+<code>/var/lib/zen5-counters-install/before-&lt;time&gt;</code> and checks that the service
+is still running after 25 seconds.</p>
+<pre>./install.sh -n linux0             # this machine
+./install.sh kshu@linux2           # another machine, labelled linux2</pre>
+<p><code>-n</code> is the host label (default: the target's short hostname); use the same name as its
+Telegraf metrics. <code>-w</code> changes where the values go (default:
+<code>http://192.168.1.5:8080/telegraf</code>, the relay on linux0, reachable from the lab network);
+a VictoriaMetrics or InfluxDB <code>/write</code> URL also works. Settings are in
+<code>/etc/default/zen5-counters</code>.</p>
+<p>The first version, installed on linux0 on November 4 from <code>legacy/linux0-hardware/</code>, ran as
+<code>machine-telemetry-hardware.service</code> and wrote to the process-history database (port 8429).
+<code>install.sh</code> stops and disables that service and moves its unit and collector into its backup
+directory before it installs <code>zen5-counters</code>.</p>
+<pre>systemctl status zen5-counters
+journalctl -u zen5-counters --since '10 minutes ago'
+sudo systemctl disable --now zen5-counters     # stop; the data stays</pre>
+
+<h2>Dashboard</h2>
+<p>On linux0 the dashboard of each machine, <code>&lt;host&gt;-zen5-counters</code>, is in the Grafana folder
+“Computer” and is written by <code>grafana/sync_computer.py push</code>; add the machine to <code>kZen5Hosts</code>
+there. See <a href="../../grafana/README.html">grafana/README.html</a>. For another Grafana:</p>
+<pre>./build_dashboard.py --datasource &lt;UID&gt; --output zen5-hardware.json            # host selector
+./build_dashboard.py --datasource &lt;UID&gt; --host linux2 --output linux2.json    # one machine</pre>
+<p><code>--datasource</code> is the UID of the VictoriaMetrics datasource that holds the counters
+(<code>dfdmpri8s8miob</code>, the main database, in linux0's Grafana). Import the file in Grafana
+(Dashboards › New › Import).</p>
+
+<h2>What linux0 showed</h2>
+<p>Ryzen 5 9600X (one CCD), 30 days from November 14 to December 14, 2026, checked on December 14:</p>
+<ul>
+<li>The counters were valid: every CPU and DRAM group was complete and counted 100% of the time
+(no multiplexing). The L3 groups were complete 78% of the time, the rest mostly when idle.</li>
+<li>The machine was nearly idle 89% of the time. With all threads busy (14 hours), DRAM bandwidth had a
+median of 22 GB/s and a 99th percentile of 56 GB/s.</li>
+<li>The highest values were 57 GB/s in total and 51 GB/s read, and the curve flattened there:
+about 5 hours in 30 days were above 50 GB/s. This looks like the read limit of a single-CCD Zen 5
+desktop CPU, not the DRAM itself. In those intervals up to about 58% of dispatch slots waited for memory and
+IPC fell to about 1.</li>
+</ul>
+<p>So some calculations were limited by memory bandwidth, for a few hours a month.</p>
+
+<h2>Metrics and interpretation</h2>
+<table>
+<tr><th>Measurement</th><th>Meaning</th><th>Limits</th></tr>
+<tr><td>DRAM read/write bytes per second</td><td>Per-UMC CAS command delta × 64 bytes / actual elapsed seconds.</td>
+<td>All traffic seen by the controllers, including unrelated processes and devices. Not per-PID traffic.
+The sustainable ceiling depends on the CPU and memory; see “What linux0 showed”.</td></tr>
+<tr><td>IPC</td><td>Retired instructions / unhalted cycles, per logical CPU and cycle-weighted total.</td>
+<td>Low IPC alone does not prove a memory bottleneck. SMT, dependencies, branches and instruction mix matter.</td></tr>
+<tr><td>Memory / non-memory backend stalls</td><td>AMD's Zen 5 dispatch-slot estimates from five grouped core counters.</td>
+<td>Not wall-clock percentages. Non-memory backend includes execution-resource limits and dependencies.
+Memory stalls include cache/latency effects as well as DRAM bandwidth effects.</td></tr>
+<tr><td>L3 accesses / misses</td><td>All coherent L3 accesses and misses, per L3 domain and total.</td>
+<td>Includes coherence/state-change requests. L3 misses × 64 is not DRAM bandwidth.</td></tr>
+<tr><td>Counter coverage</td><td>Kernel time_running / time_enabled for each simultaneous event group.</td>
+<td>Groups below 95% are omitted. Competing profilers may multiplex counters and cause gaps.</td></tr>
+<tr><td>Collector health</td><td>Coverage, actual sample interval, CPU usage, delivery queue/errors and dropped batches.</td>
+<td>Check sample age before interpreting zero activity. Collector CPU usage does not measure application slowdown.</td></tr>
+</table>
+<p>Counts are scaled for minor multiplexing only when at least 95% of the interval was measured.
+Incomplete controller coverage suppresses DRAM rate series for that interval; all-zero UMC counts are also
+treated as unavailable. Missing L3 domains suppress aggregate L3 rates. Invalid pipeline ratios are omitted,
+not clamped into plausible-looking values. Complete CPU aggregates require all logical CPUs.</p>
+<p>Use the existing Computer and Process History dashboards for RAM available, swap activity,
+I/O wait, process CPU time and major faults. High memory stall estimates with low DRAM throughput can mean
+latency-limited or cache-limited access. High throughput alone does not establish saturation; a separate
+sustainable-bandwidth measurement and workload scaling comparison would be needed. No bandwidth stress
+benchmark is run by this installer while production calculations are active.</p>
+
+<h2>Overhead and implementation</h2>
+<p>On linux0 (six-core/twelve-thread Ryzen 5 9600X) the service opens 15 counter groups containing 66 events:
+five core events per logical CPU, two L3 events and two events per UMC. Counters remain enabled between
+reads. There are no sampling interrupts, stack captures, process scans or per-access hooks.
+Reading happens once per 10-second interval. The service has a 64 MiB memory limit and a 5% quota of one
+logical CPU, runs at nice 10, and gets only CAP_PERFMON. These are resource limits, not a guaranteed
+application performance-loss percentage.</p>
+<p>During the first 100 recorded intervals, collector CPU use averaged 0.0123% of one logical CPU
+(maximum 0.0946%). The service occupied approximately 13.3 MiB at verification. These measurements
+describe the monitor itself; no application slowdown benchmark was performed.</p>
+<p>The event codes are those of AMD family 26 (Zen 5). Models listed in <code>kVerifiedModels</code> of
+<code>collect_hardware.py</code> run as they are (so far model 68, Granite Ridge). Another Zen 5 model needs
+<code>install.sh -p -a</code> first: check that every counter group is complete and the values are plausible, then
+add the model to <code>kVerifiedModels</code>. Event definitions, formulae and pinned upstream source URLs are in
+<a href="hardware-events.json">hardware-events.json</a>.
+The collector checks UMC event formats against sysfs. It restarts discovery if online CPUs change.</p>
+<pre>backend = backend_stall_slots / (8 × unhalted_cycles)
+memory = backend × load_not_complete / no_retire_not_complete
+non_memory = backend × (1 − load_not_complete / no_retire_not_complete)</pre>
+<p>When the denominator of the load fraction is zero it contributes zero memory fraction, following
+the upstream safe-division convention. The core events share one scheduling group per logical CPU;
+no derived ratio combines separately multiplexed windows.</p>
+
+
+<h2>Storage</h2>
+<p>Each sample is first appended to <code>/var/lib/zen5-counters</code> (one current file and four
+16 MiB archives, at most about 80 MiB), then sent. A queue in memory retries for up to 360 batches (about one hour);
+a restart loses that queue, but the local files remain and can be sent again.</p>
+</html>

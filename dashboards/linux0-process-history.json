@@ -1,0 +1,1807 @@
+{
+  "id": null,
+  "uid": "linux0-process-history",
+  "title": "Linux0 Process History",
+  "description": "Per-process memory, swap and I/O history. All user-space processes every 10 seconds; 30-day retention. Historical rankings include exited processes.",
+  "tags": [
+    "telemetry",
+    "linux",
+    "processes"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 41,
+  "version": 0,
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "10s",
+      "30s",
+      "1m",
+      "5m"
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "user",
+        "label": "User",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "linux0-process-history"
+        },
+        "query": {
+          "query": "label_values(proc_history_rss_bytes{host=\"linux0\"}, user)",
+          "refId": "user"
+        },
+        "definition": "label_values(proc_history_rss_bytes{host=\"linux0\"}, user)",
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "options": [],
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      },
+      {
+        "name": "program",
+        "label": "Program",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "linux0-process-history"
+        },
+        "query": {
+          "query": "label_values(proc_history_rss_bytes{host=\"linux0\",user=~\"${user:regex}\"}, name)",
+          "refId": "program"
+        },
+        "definition": "label_values(proc_history_rss_bytes{host=\"linux0\",user=~\"${user:regex}\"}, name)",
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "options": [],
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      },
+      {
+        "name": "pid",
+        "label": "PID",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "linux0-process-history"
+        },
+        "query": {
+          "query": "label_values(proc_history_rss_bytes{host=\"linux0\",user=~\"${user:regex}\",name=~\"${program:regex}\"}, pid)",
+          "refId": "pid"
+        },
+        "definition": "label_values(proc_history_rss_bytes{host=\"linux0\",user=~\"${user:regex}\",name=~\"${program:regex}\"}, pid)",
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "options": [],
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Last process sample age",
+      "description": "Age at the end of the selected time range. Over 30 seconds means a collection gap.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "lag(proc_history_collector_recorded{host=\"linux0\"}[30d])",
+          "legendFormat": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "noValue": "No samples",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 30
+              },
+              {
+                "color": "red",
+                "value": 60
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Recorded processes",
+      "description": "User-space processes captured in the most recent sample.",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "proc_history_collector_recorded{host=\"linux0\"}",
+          "legendFormat": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "noValue": "No samples"
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Unreadable processes / I/O",
+      "description": "Must be zero for complete cross-user coverage. Missing I/O is never reported as zero bytes.",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "proc_history_collector_unreadable{host=\"linux0\"} + proc_history_collector_io_unreadable{host=\"linux0\"}",
+          "legendFormat": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "noValue": "No samples",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "text",
+      "title": "How to investigate a freeze",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Set the time range to the minutes before the freeze. The four rankings include **exited processes** observed in that range. Filter by User, Program and PID to inspect a suspect. **Started (UTC)** distinguishes reused PIDs; the stored identity also includes boot ID and start ticks.\n\n**10-second samples \u00b7 30-day retention.** Processes that live entirely between samples can be missed. RSS is approximate and includes shared pages; process swap excludes shared-memory swap. Storage I/O includes waited-for children and is not safely additive across the process tree. Command lines and environment variables are not collected."
+      }
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Peak RSS",
+      "description": "Top 15 process instances in the selected time range, including exited processes. I/O volume is the observed counter increase; activity before the first sample may be missed.",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 10
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(15, max_over_time(proc_history_rss_bytes{host=\"linux0\",user=~\"${user:regex}\",name=~\"${program:regex}\",pid=~\"${pid:regex}\"}[$__range]))",
+          "legendFormat": "{{name}} [{{pid}}] {{user}} \u2022 {{started}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "noValue": "No samples"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Program"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PID"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Started (UTC)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Peak RSS",
+            "desc": true
+          }
+        ],
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "host": true,
+              "uid": true,
+              "instance": true
+            },
+            "indexByName": {
+              "name": 0,
+              "pid": 1,
+              "user": 2,
+              "started": 3,
+              "Value": 4
+            },
+            "renameByName": {
+              "name": "Program",
+              "pid": "PID",
+              "user": "User",
+              "started": "Started (UTC)",
+              "Value": "Peak RSS"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "Peak swap",
+      "description": "Top 15 process instances in the selected time range, including exited processes. I/O volume is the observed counter increase; activity before the first sample may be missed.",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 10
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(15, max_over_time(proc_history_swap_bytes{host=\"linux0\",user=~\"${user:regex}\",name=~\"${program:regex}\",pid=~\"${pid:regex}\"}[$__range]))",
+          "legendFormat": "{{name}} [{{pid}}] {{user}} \u2022 {{started}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "noValue": "No samples"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Program"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PID"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Started (UTC)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Peak swap",
+            "desc": true
+          }
+        ],
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "host": true,
+              "uid": true,
+              "instance": true
+            },
+            "indexByName": {
+              "name": 0,
+              "pid": 1,
+              "user": 2,
+              "started": 3,
+              "Value": 4
+            },
+            "renameByName": {
+              "name": "Program",
+              "pid": "PID",
+              "user": "User",
+              "started": "Started (UTC)",
+              "Value": "Peak swap"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "title": "Storage bytes read",
+      "description": "Top 15 process instances in the selected time range, including exited processes. I/O volume is the observed counter increase; activity before the first sample may be missed.",
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 12,
+        "h": 10
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(15, increase(proc_history_read_bytes{host=\"linux0\",user=~\"${user:regex}\",name=~\"${program:regex}\",pid=~\"${pid:regex}\"}[$__range]))",
+          "legendFormat": "{{name}} [{{pid}}] {{user}} \u2022 {{started}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "noValue": "No samples"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Program"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PID"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Started (UTC)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Storage bytes read",
+            "desc": true
+          }
+        ],
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "host": true,
+              "uid": true,
+              "instance": true
+            },
+            "indexByName": {
+              "name": 0,
+              "pid": 1,
+              "user": 2,
+              "started": 3,
+              "Value": 4
+            },
+            "renameByName": {
+              "name": "Program",
+              "pid": "PID",
+              "user": "User",
+              "started": "Started (UTC)",
+              "Value": "Storage bytes read"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "Storage bytes written",
+      "description": "Top 15 process instances in the selected time range, including exited processes. I/O volume is the observed counter increase; activity before the first sample may be missed.",
+      "gridPos": {
+        "x": 12,
+        "y": 18,
+        "w": 12,
+        "h": 10
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(15, increase(proc_history_write_bytes{host=\"linux0\",user=~\"${user:regex}\",name=~\"${program:regex}\",pid=~\"${pid:regex}\"}[$__range]))",
+          "legendFormat": "{{name}} [{{pid}}] {{user}} \u2022 {{started}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "noValue": "No samples"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Program"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PID"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Started (UTC)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "string"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Storage bytes written",
+            "desc": true
+          }
+        ],
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "host": true,
+              "uid": true,
+              "instance": true
+            },
+            "indexByName": {
+              "name": 0,
+              "pid": 1,
+              "user": 2,
+              "started": 3,
+              "Value": 4
+            },
+            "renameByName": {
+              "name": "Program",
+              "pid": "PID",
+              "user": "User",
+              "started": "Started (UTC)",
+              "Value": "Storage bytes written"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Process RSS",
+      "description": "The 10 process instances with the highest peaks in this time range. Filter to inspect others. CPU: 100% = one fully used logical CPU. Logical I/O includes cached file access and pipes; storage I/O uses /proc/PID/io read_bytes/write_bytes.",
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk_max(10, proc_history_rss_bytes{host=\"linux0\",user=~\"${user:regex}\",name=~\"${program:regex}\",pid=~\"${pid:regex}\"})",
+          "legendFormat": "{{name}} [{{pid}}] {{user}} \u2022 {{started}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "noValue": "No samples"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Process swap",
+      "description": "The 10 process instances with the highest peaks in this time range. Filter to inspect others. CPU: 100% = one fully used logical CPU. Logical I/O includes cached file access and pipes; storage I/O uses /proc/PID/io read_bytes/write_bytes.",
+      "gridPos": {
+        "x": 12,
+        "y": 28,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk_max(10, proc_history_swap_bytes{host=\"linux0\",user=~\"${user:regex}\",name=~\"${program:regex}\",pid=~\"${pid:regex}\"})",
+          "legendFormat": "{{name}} [{{pid}}] {{user}} \u2022 {{started}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "noValue": "No samples"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Process storage read rate",
+      "description": "The 10 process instances with the highest peaks in this time range. Filter to inspect others. CPU: 100% = one fully used logical CPU. Logical I/O includes cached file access and pipes; storage I/O uses /proc/PID/io read_bytes/write_bytes.",
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk_max(10, rate(proc_history_read_bytes{host=\"linux0\",user=~\"${user:regex}\",name=~\"${program:regex}\",pid=~\"${pid:regex}\"}[$__rate_interval]))",
+          "legendFormat": "{{name}} [{{pid}}] {{user}} \u2022 {{started}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "noValue": "No samples"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Process storage write rate",
+      "description": "The 10 process instances with the highest peaks in this time range. Filter to inspect others. CPU: 100% = one fully used logical CPU. Logical I/O includes cached file access and pipes; storage I/O uses /proc/PID/io read_bytes/write_bytes.",
+      "gridPos": {
+        "x": 12,
+        "y": 36,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk_max(10, rate(proc_history_write_bytes{host=\"linux0\",user=~\"${user:regex}\",name=~\"${program:regex}\",pid=~\"${pid:regex}\"}[$__rate_interval]))",
+          "legendFormat": "{{name}} [{{pid}}] {{user}} \u2022 {{started}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "noValue": "No samples"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Process CPU usage",
+      "description": "The 10 process instances with the highest peaks in this time range. Filter to inspect others. CPU: 100% = one fully used logical CPU. Logical I/O includes cached file access and pipes; storage I/O uses /proc/PID/io read_bytes/write_bytes.",
+      "gridPos": {
+        "x": 0,
+        "y": 44,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk_max(10, 100 * rate(proc_history_cpu_seconds{host=\"linux0\",user=~\"${user:regex}\",name=~\"${program:regex}\",pid=~\"${pid:regex}\"}[$__rate_interval]))",
+          "legendFormat": "{{name}} [{{pid}}] {{user}} \u2022 {{started}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "noValue": "No samples"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Process major page faults",
+      "description": "The 10 process instances with the highest peaks in this time range. Filter to inspect others. CPU: 100% = one fully used logical CPU. Logical I/O includes cached file access and pipes; storage I/O uses /proc/PID/io read_bytes/write_bytes.",
+      "gridPos": {
+        "x": 12,
+        "y": 44,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk_max(10, rate(proc_history_major_faults{host=\"linux0\",user=~\"${user:regex}\",name=~\"${program:regex}\",pid=~\"${pid:regex}\"}[$__rate_interval]))",
+          "legendFormat": "{{name}} [{{pid}}] {{user}} \u2022 {{started}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "noValue": "No samples"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Process logical read rate",
+      "description": "The 10 process instances with the highest peaks in this time range. Filter to inspect others. CPU: 100% = one fully used logical CPU. Logical I/O includes cached file access and pipes; storage I/O uses /proc/PID/io read_bytes/write_bytes.",
+      "gridPos": {
+        "x": 0,
+        "y": 52,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk_max(10, rate(proc_history_read_chars{host=\"linux0\",user=~\"${user:regex}\",name=~\"${program:regex}\",pid=~\"${pid:regex}\"}[$__rate_interval]))",
+          "legendFormat": "{{name}} [{{pid}}] {{user}} \u2022 {{started}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "noValue": "No samples"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Process logical write rate",
+      "description": "The 10 process instances with the highest peaks in this time range. Filter to inspect others. CPU: 100% = one fully used logical CPU. Logical I/O includes cached file access and pipes; storage I/O uses /proc/PID/io read_bytes/write_bytes.",
+      "gridPos": {
+        "x": 12,
+        "y": 52,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk_max(10, rate(proc_history_write_chars{host=\"linux0\",user=~\"${user:regex}\",name=~\"${program:regex}\",pid=~\"${pid:regex}\"}[$__rate_interval]))",
+          "legendFormat": "{{name}} [{{pid}}] {{user}} \u2022 {{started}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "noValue": "No samples"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "Memory available / swap used",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 60,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dfdmpri8s8miob"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "mem_available{host=\"linux0\"}",
+          "legendFormat": "Memory available",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dfdmpri8s8miob"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "expr": "swap_used{host=\"linux0\"}",
+          "legendFormat": "Swap used",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dfdmpri8s8miob"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "noValue": "No samples"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "CPU I/O wait / busy",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 60,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dfdmpri8s8miob"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "cpu_usage_iowait{host=\"linux0\",cpu=\"cpu-total\"}",
+          "legendFormat": "I/O wait",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dfdmpri8s8miob"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "expr": "100 - cpu_usage_idle{host=\"linux0\",cpu=\"cpu-total\"}",
+          "legendFormat": "Busy",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dfdmpri8s8miob"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "noValue": "No samples"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Processes in uninterruptible sleep",
+      "description": "D state often indicates I/O waiting. This respects the process filters.",
+      "gridPos": {
+        "x": 0,
+        "y": 68,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(proc_history_blocked{host=\"linux0\",user=~\"${user:regex}\",name=~\"${program:regex}\",pid=~\"${pid:regex}\"})",
+          "legendFormat": "Selected processes in D state",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "noValue": "No samples"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 20,
+      "type": "timeseries",
+      "title": "Collector duration",
+      "description": "Actual /proc scan time; collection timeout is 8 seconds.",
+      "gridPos": {
+        "x": 12,
+        "y": 68,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "proc_history_collector_duration_seconds{host=\"linux0\"}",
+          "legendFormat": "Scan duration",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "noValue": "No samples"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "Delivery buffer / dropped metrics",
+      "description": "A growing queue or dropped samples indicates incomplete database history. The bounded local samples.influx files can be replayed after recovery.",
+      "gridPos": {
+        "x": 0,
+        "y": 76,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "internal_write_buffer_size{host=\"linux0\"}",
+          "legendFormat": "{{output}} queued",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "expr": "increase(internal_write_metrics_dropped{host=\"linux0\"}[$__rate_interval])",
+          "legendFormat": "{{output}} dropped",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "noValue": "No samples"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 22,
+      "type": "timeseries",
+      "title": "Process I/O coverage over time",
+      "description": "Permission failures should remain zero. A few exits during a scan are expected.",
+      "gridPos": {
+        "x": 12,
+        "y": 76,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux0-process-history"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "proc_history_collector_io_unreadable{host=\"linux0\"}",
+          "legendFormat": "I/O unreadable",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "expr": "proc_history_collector_unreadable{host=\"linux0\"}",
+          "legendFormat": "Process unreadable",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "C",
+          "expr": "proc_history_collector_exited{host=\"linux0\"}",
+          "legendFormat": "Exited during scan",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux0-process-history"
+          },
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 3,
+            "spanNulls": false
+          },
+          "noValue": "No samples"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max"
+          ]
+        }
+      }
+    }
+  ],
+  "links": [
+    {
+      "title": "Computer \u2014 machine overview",
+      "type": "link",
+      "url": "/d/kslhk2w/computer",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ]
+}

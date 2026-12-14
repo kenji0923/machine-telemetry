@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Linux0 process history backup and recovery</title>
+<style>body{font:16px/1.6 system-ui;max-width:960px;margin:40px auto;padding:0 20px;color:#182230}pre{background:#eef2f6;padding:16px;overflow:auto}code{font-family:monospace}table{border-collapse:collapse}td,th{border:1px solid #ccd4df;padding:8px;text-align:left}</style>
+<h1>Linux0 process history backup and recovery</h1>
+<p>Destination: <strong>FAS PHYSICS FanGroup 2025 / Data / SchiffMoment / computer / 2026-11-03_Linux0ProcessMonitor</strong>.</p>
+<p>A systemd timer on Linux0 runs every five minutes. It exports process history and Linux0 machine
+metrics through VictoriaMetrics' export APIs, compresses each time window, uploads directly to Google
+Drive using the existing root-owned rclone connection, and compares the cloud object's MD5 and size.
+The checkpoint advances only after the archive and cloud receipt have both been verified.
+This bypasses the mounted drive's local write cache.</p>
+<p>Each export ends one minute behind the five-minute boundary, with a one-minute overlap on the next
+window. Under normal conditions, the remote copy can lag by about six minutes plus transfer time.
+This is periodic backup, not a live replica. A freeze, outage or loss of Linux0 can prevent the last
+untransferred samples from being backed up. Missed windows are caught up automatically after recovery,
+up to the source database's 30-day retention. Longer gaps require review and are not silently skipped.</p>
+<table><tr><th>File</th><th>Purpose</th></tr>
+<tr><td>latest.json</td><td>Last confirmed cloud backup, data cutoff, configuration archive and checksums.</td></tr>
+<tr><td>chunks/linux0__START__END__HASH.zip</td><td>process.native, machine.native and manifest.json; SHA-256 for each exported member.</td></tr>
+<tr><td>configuration/HASH.zip</td><td>Collector, service/configuration files, dashboard JSON, restore tools and the exact VictoriaMetrics binary used to write the native format.</td></tr>
+</table>
+<p>History archives are kept for 35 days. Once daily, and only after a successful upload, this job moves
+expired files with its exact generated filename pattern in its own <code>chunks</code> directory to
+Google Drive Trash. It never purges Trash or deletes unrelated files. Configuration archives are retained.
+Credentials, rclone tokens, Grafana passwords, command lines and process environments are excluded.</p>
+<h2>Check backup status</h2>
+<pre>systemctl list-timers process-history-backup.timer
+systemctl status process-history-backup.service
+journalctl -u process-history-backup.service --since '1 hour ago'
+cat /var/lib/machine-telemetry-process-backup/status.json</pre>
+<p>The local receipt's <code>success</code> must be true and <code>backed_up_until</code> should advance
+every five minutes. A failed transfer leaves the last confirmed cursor unchanged and retries on the
+next scheduled run. A successful oneshot service is normally <em>inactive (dead)</em> between runs;
+the timer remains active. No email or chat notification is configured.</p>
+<pre># Force an additional run; collection continues.
+sudo systemctl start process-history-backup.service
+# Disable further backups without removing saved history.
+sudo systemctl disable --now process-history-backup.timer</pre>
+<h2>Recover on another Linux machine</h2>
+<ol>
+<li>Download <code>latest.json</code>, the configuration ZIP it references, and all history ZIPs covering
+the incident. Include adjacent windows because they deliberately overlap. Preserve the original ZIPs.
+The filenames and manifest times are UTC.</li>
+<li>Check the configuration ZIP's SHA-256 against <code>latest.json</code>, then unpack it. It contains
+<code>runtime/victoria-metrics-prod</code>. Use this saved Linux x86-64 binary: native export formats can
+change between VictoriaMetrics releases. The restore tool verifies each data member's SHA-256 before
+writing any archive to the destination.</li>
+<li>Start two new databases on unused local ports. Use separate empty storage directories and retention
+long enough to include the recovered dates. The 90-day example below covers the retained 35-day backups.
+Deduplication at 1 millisecond removes repeated samples from overlapping backup windows.</li>
+</ol>
+<pre>chmod +x runtime/victoria-metrics-prod
+runtime/victoria-metrics-prod -storageDataPath=./restored-process -httpListenAddr=127.0.0.1:18429 -retentionPeriod=90d -dedup.minScrapeInterval=1ms -memory.allowedBytes=128MiB -search.latencyOffset=0s
+# In a second terminal:
+runtime/victoria-metrics-prod -storageDataPath=./restored-machine -httpListenAddr=127.0.0.1:18428 -retentionPeriod=90d -dedup.minScrapeInterval=1ms -memory.allowedBytes=128MiB -search.latencyOffset=0s
+# In a third terminal, from the unpacked configuration directory:
+python3 scripts/restore_process_backup.py /path/to/chunks/*.zip --process-url http://127.0.0.1:18429 --machine-url http://127.0.0.1:18428</pre>
+<p>Confirm that the import requests succeed and query the recovered data. Set Grafana's time picker to
+the incident's absolute date/time; the restored samples retain their original timestamps.</p>
+<pre>curl -G http://127.0.0.1:18429/api/v1/query --data-urlencode 'query=max_over_time(proc_history_rss_bytes{host="linux0"}[35d])'
+curl -G http://127.0.0.1:18428/api/v1/query --data-urlencode 'query=max_over_time(mem_available{host="linux0"}[35d])'</pre>
+<p>In a recovery Grafana instance, create Prometheus datasources with UID <code>linux0-process-history</code>
+pointing to port 18429 and UID <code>dfdmpri8s8miob</code> pointing to port 18428. Import
+<code>dashboards/linux0-process-history.json</code>. When Grafana is on another host, use the appropriate
+private network addresses and access controls instead of loopback. Do not replace a live production
+datasource simply to inspect a recovery copy.</p>
+<p>The configuration bundle also contains the installation scripts to rebuild continuous collection.
+Those installers target LaserLabLinux0; review hostnames, local paths and service accounts before using
+them on a replacement host. The rclone connection must be configured separately; its credentials are
+deliberately not included.</p>
+<p>References: <a href="https://docs.victoriametrics.com/victoriametrics/single-server-victoriametrics/#how-to-export-data-in-native-format">VictoriaMetrics native export/import</a>,
+<a href="https://rclone.org/drive/">rclone Google Drive backend</a>.</p></html>

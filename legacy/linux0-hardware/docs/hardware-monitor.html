@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux0 hardware bottleneck monitoring</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;max-width:960px;margin:40px auto;padding:0 24px;color:#182334;background:#f7f9fc}
+h1,h2{line-height:1.25}h2{margin-top:2em}a{color:#1256a0}code,pre{font-family:ui-monospace,monospace;font-size:.9em}
+pre{padding:16px;background:#e9eef5;overflow:auto;border-radius:6px}table{border-collapse:collapse;width:100%;background:white}
+td,th{padding:10px;border-bottom:1px solid #d9e0e8;text-align:left}.note{padding:12px 16px;border-left:4px solid #377cc0;background:white}
+</style>
+<h1>Linux0 hardware bottleneck monitoring</h1>
+<p>Collect CPU instruction/cycle counts, AMD Zen 5 pipeline estimates, L3 cache activity and DRAM
+read/write bandwidth every 10 seconds. Reuse the existing VictoriaMetrics process-history database
+on port 8429 and its 30-day retention. No application modification or restart is required.</p>
+<p class="note"><strong>Installed November 4, 2026 at 11:11 EST; verified at 11:28 EST.</strong>
+The service is enabled at boot and actively recording system-wide CPU, L3 and UMC measurements.
+All 27 dashboard queries passed. The first 100 samples had complete counter coverage, no delivery errors,
+no dropped batches and no service restarts. See the
+<a href="../../../deployment/hardware-installation.json">installation receipt</a> and
+<a href="../../../deployment/hardware-verification.json">follow-up verification</a>.</p>
+
+<h2>Install and verify</h2>
+<pre>sudo python3 scripts/install_hardware_history.py</pre>
+<p>The installer first validates the existing datasources, then tries CPU, L3 and UMC counters
+under the service account with CAP_PERFMON. It enables collection only after that preflight passes.
+It checks two new complete intervals and every dashboard query, then provisions
+<a href="http://140.247.108.25:3000/d/linux0-hardware">Linux0 Hardware Bottlenecks</a>.
+Grafana restarts once to load the new dashboard provider; the existing telemetry collectors and
+computational programs continue running. Installation fails if unmanaged destination files or a conflicting
+dashboard exist. Managed file changes and service state are backed up and restored on failure.</p>
+<p>The collector uses the same kernel <code>perf_event_open</code> counting interface as
+<code>perf stat</code>, through Python's standard library. Installing perf or AMD uProf is unnecessary.
+No global perf sysctl is changed, and no capability is placed on the Python executable.</p>
+<pre>systemctl status machine-telemetry-hardware
+journalctl -u machine-telemetry-hardware --since '10 minutes ago'
+python3 scripts/install_hardware_history.py --verify-only
+cat /var/lib/machine-telemetry-hardware-install/installation.json</pre>
+<p>To stop collection while retaining all data:</p>
+<pre>sudo systemctl disable --now machine-telemetry-hardware</pre>
+
+<h2>Metrics and interpretation</h2>
+<table>
+<tr><th>Measurement</th><th>Meaning</th><th>Limits</th></tr>
+<tr><td>DRAM read/write bytes per second</td><td>Per-UMC CAS command delta × 64 bytes / actual elapsed seconds.</td>
+<td>All traffic seen by the controllers, including unrelated processes and devices. Not per-PID traffic.
+There is no measured sustainable-bandwidth ceiling yet.</td></tr>
+<tr><td>IPC</td><td>Retired instructions / unhalted cycles, per logical CPU and cycle-weighted total.</td>
+<td>Low IPC alone does not prove a memory bottleneck. SMT, dependencies, branches and instruction mix matter.</td></tr>
+<tr><td>Memory / non-memory backend stalls</td><td>AMD's Zen 5 dispatch-slot estimates from five grouped core counters.</td>
+<td>Not wall-clock percentages. Non-memory backend includes execution-resource limits and dependencies.
+Memory stalls include cache/latency effects as well as DRAM bandwidth effects.</td></tr>
+<tr><td>L3 accesses / misses</td><td>All coherent L3 accesses and misses, per L3 domain and total.</td>
+<td>Includes coherence/state-change requests. L3 misses × 64 is not DRAM bandwidth.</td></tr>
+<tr><td>Counter coverage</td><td>Kernel time_running / time_enabled for each simultaneous event group.</td>
+<td>Groups below 95% are omitted. Competing profilers may multiplex counters and cause gaps.</td></tr>
+<tr><td>Collector health</td><td>Coverage, actual sample interval, CPU usage, delivery queue/errors and dropped batches.</td>
+<td>Check sample age before interpreting zero activity. Collector CPU usage does not measure application slowdown.</td></tr>
+</table>
+<p>Counts are scaled for minor multiplexing only when at least 95% of the interval was measured.
+Incomplete controller coverage suppresses DRAM rate series for that interval; all-zero UMC counts are also
+treated as unavailable. Missing L3 domains suppress aggregate L3 rates. Invalid pipeline ratios are omitted,
+not clamped into plausible-looking values. Complete CPU aggregates require all logical CPUs.</p>
+<p>Use the existing Computer and Process History dashboards for RAM available, swap activity,
+I/O wait, process CPU time and major faults. High memory stall estimates with low DRAM throughput can mean
+latency-limited or cache-limited access. High throughput alone does not establish saturation; a separate
+sustainable-bandwidth measurement and workload scaling comparison would be needed. No bandwidth stress
+benchmark is run by this installer while production calculations are active.</p>
+
+<h2>Overhead and implementation</h2>
+<p>On this six-core/twelve-thread 9600X the service opens 15 counter groups containing 66 events:
+five core events per logical CPU, two L3 events and two events per UMC. Counters remain enabled between
+reads. There are no sampling interrupts, stack captures, process scans or per-access hooks.
+Reading happens once per 10-second interval. The service has a 64 MiB memory limit and a 5% quota of one
+logical CPU, runs at nice 10, and gets only CAP_PERFMON. These are resource limits, not a guaranteed
+application performance-loss percentage.</p>
+<p>During the first 100 recorded intervals, collector CPU use averaged 0.0123% of one logical CPU
+(maximum 0.0946%). The service occupied approximately 13.3 MiB at verification. These measurements
+describe the monitor itself; no application slowdown benchmark was performed.</p>
+<p>The event mapping is deliberately limited to AuthenticAMD family 26, model 68 (Granite Ridge).
+Another processor or changed topology requires revalidation. Event definitions, formulae and pinned
+upstream source URLs are recorded in <a href="../config/hardware-events-linux0.json">hardware-events-linux0.json</a>.
+The collector checks UMC event formats against sysfs. It restarts discovery if online CPUs change.</p>
+<pre>backend = backend_stall_slots / (8 × unhalted_cycles)
+memory = backend × load_not_complete / no_retire_not_complete
+non_memory = backend × (1 − load_not_complete / no_retire_not_complete)</pre>
+<p>When the denominator of the load fraction is zero it contributes zero memory fraction, following
+the upstream safe-division convention. The core events share one scheduling group per logical CPU;
+no derived ratio combines separately multiplexed windows.</p>
+
+<h2>Storage and recovery</h2>
+<p>Each sample is appended locally before database delivery. One current file and four 16 MiB archives
+under <code>/var/lib/machine-telemetry-hardware</code> bound the local copy to approximately 80 MiB.
+A bounded in-memory queue retries up to 360 batches (about one hour). A service restart loses that
+in-memory queue, but the local files can be replayed. This is a recovery copy, not an fsync-per-sample
+crash-proof journal.</p>
+<pre>sudo python3 scripts/replay_process_history.py \
+  --directory /var/lib/machine-telemetry-hardware --since-hours 24</pre>
+<p>The existing off-host backup exports all <code>host="linux0"</code> series from the history database,
+so delivered hardware measurements are automatically covered by the same export selection.
+That does not back up the new collector's source or provisioning files; retain this project for reinstalling.
+Database retention, backup schedule and existing collector configuration are unchanged.</p>
+</html>

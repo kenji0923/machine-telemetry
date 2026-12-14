@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grafana folder “Computer”</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;max-width:960px;margin:40px auto;padding:0 24px;color:#182334;background:#f7f9fc}
+h1,h2{line-height:1.25}h2{margin-top:2em}a{color:#1256a0}code,pre{font-family:ui-monospace,monospace;font-size:.9em}
+pre{padding:16px;background:#e9eef5;overflow:auto;border-radius:6px}table{border-collapse:collapse;width:100%;background:white}
+td,th{padding:10px;border-bottom:1px solid #d9e0e8;text-align:left}
+</style>
+<h1>Grafana folder “Computer”</h1>
+<p>The dashboards of the machine telemetry, in one Grafana folder on linux0
+(<a href="http://192.168.1.5:3000/dashboards">http://192.168.1.5:3000</a>):</p>
+<table>
+<tr><th>Dashboard</th><th>UID</th><th>What</th><th>Source here</th></tr>
+<tr><td><code>basic</code></td><td><code>kslhk2w</code></td>
+<td>CPU, memory, disks and network of every machine (Telegraf).</td><td><code>Computer/basic.json</code></td></tr>
+<tr><td><code>&lt;host&gt;-zen5-counters</code></td><td><code>linux0-hardware</code> for linux0</td>
+<td>Zen 5 hardware counters: pipeline stalls, L3, DRAM bandwidth. Only for machines with
+<code>zen5-counters</code> installed; see <a href="../linux/zen5/README.html">linux/zen5</a>.</td>
+<td>Built by <code>linux/zen5/build_dashboard.py</code> for each host in <code>kZen5Hosts</code> of
+<code>sync_computer.py</code>.</td></tr>
+<tr><td><code>&lt;host&gt;-process-history</code></td><td><code>linux0-process-history</code> for linux0</td>
+<td>Memory, swap and I/O of every process, for debugging. Stopped on linux0 since December 14, 2026,
+so it shows no new data.</td><td><code>Computer/linux0-process-history.json</code></td></tr>
+</table>
+<p><code>Computer/README.md</code> is shown by Grafana on the folder’s page: it tells users what is in the folder and which dashboard to open. Keep it in step when you add a dashboard. Link a dashboard by its file name, for example <code>[basic](basic.json)</code>: Grafana opens the dashboard of that file. A link such as <code>/d/kslhk2w</code> is taken as a path in the repository and is dropped.</p>
+<p>The UIDs are those the dashboards had before they moved into the folder, so links and bookmarks keep working.
+To add a machine with Zen 5 counters, add it to <code>kZen5Hosts</code> with a new UID, for example
+<code>'linux2': 'linux2-zen5-counters'</code>, and push.</p>
+
+<h2>How Grafana reads them</h2>
+<p>linux0's Grafana (13) takes its dashboards from files in
+<code>/var/lib/grafana/lab-dashboards/org-1</code>: each subdirectory is a folder, described by its
+<code>_folder.json</code>, and each JSON file a dashboard whose UID is <code>metadata.name</code>. Grafana reads the
+directory every minute. Dashboards saved in Grafana are written back to their files. The FanLabAdmin group can
+read and write the directory (ACL, kept by <code>grafana-lab-dashboard-access.timer</code>), so no sudo is needed.</p>
+
+<h2>Push and pull</h2>
+<pre>./sync_computer.py push -n     # show what would change
+./sync_computer.py push        # write the repository's dashboards to Grafana
+./sync_computer.py pull        # copy dashboards edited in Grafana back here</pre>
+<p>Run them on linux0 as a member of FanLabAdmin, or from another machine with <code>[user@]host</code> as the last
+argument (over ssh). <code>push</code> removes a dashboard with the same UID elsewhere under <code>org-1</code>, so
+that it moves into the folder. If a dashboard was edited in Grafana and differs from the repository, <code>push</code>
+stops: run <code>pull</code> to keep the edit, or <code>push -f</code> to overwrite it. <code>pull</code> skips the
+generated Zen 5 dashboards; change <code>linux/zen5/build_dashboard.py</code> for those.</p>
+</html>

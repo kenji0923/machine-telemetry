@@ -1,0 +1,36 @@
+[Unit]
+Description=Linux0 CPU pipeline, L3 cache and DRAM bandwidth history
+After=network.target victoriametrics-process-history.service
+Wants=victoriametrics-process-history.service
+
+[Service]
+User=telegraf
+Environment=MACHINE_TELEMETRY_NAME=linux0
+EnvironmentFile=-/etc/default/telegraf
+ExecStart=/usr/bin/python3 /opt/machine-telemetry/collect_hardware.py
+Restart=on-failure
+RestartSec=10
+StateDirectory=machine-telemetry-hardware
+StateDirectoryMode=0750
+UMask=0027
+AmbientCapabilities=CAP_PERFMON
+CapabilityBoundingSet=CAP_PERFMON
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryHigh=48M
+MemoryMax=64M
+CPUQuota=5%
+CPUAccounting=true
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

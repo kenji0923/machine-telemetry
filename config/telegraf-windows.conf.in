@@ -1,0 +1,50 @@
+# MachineTelemetry: edit hostname to change the name shown in Grafana.
+[global_tags]
+  os = "windows"
+
+[agent]
+  hostname = "@MACHINE_NAME@"
+  omit_hostname = false
+  interval = "10s"
+  round_interval = true
+  collection_jitter = "1s"
+  flush_interval = "10s"
+  flush_jitter = "1s"
+  metric_batch_size = 1000
+  metric_buffer_limit = 10000
+  logfile = 'C:\ProgramData\MachineTelemetry\telegraf.log'
+  logfile_rotation_interval = "1d"
+  logfile_rotation_max_size = "10MB"
+  logfile_rotation_max_archives = 3
+
+[[outputs.http]]
+  url = "@RELAY_URL@"
+  method = "POST"
+  timeout = "5s"
+  data_format = "influx"
+  use_batch_format = true
+
+[[inputs.cpu]]
+  percpu = true
+  totalcpu = true
+  collect_cpu_time = false
+  report_active = false
+
+[[inputs.mem]]
+[[inputs.disk]]
+  ignore_fs = ["CDFS", "UDF"]
+[[inputs.diskio]]
+  skip_serial_number = true
+[[inputs.net]]
+[[inputs.swap]]
+[[inputs.system]]
+  # Load averages are not available on Windows; do not report artificial zeros.
+  fieldexclude = ["load1", "load5", "load15", "uptime_format"]
+
+[[inputs.win_perf_counters]]
+  [[inputs.win_perf_counters.object]]
+    ObjectName = "System"
+    Counters = ["Processes", "Threads", "Processor Queue Length", "Context Switches/sec"]
+    Instances = ["------"]
+    Measurement = "win_system"
+    WarnOnMissing = true
