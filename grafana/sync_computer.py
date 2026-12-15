@@ -12,6 +12,11 @@ is needed. The folder holds:
                                 kZen5Hosts (linux0: uid linux0-hardware)
   <host>-process-history.json   the process history of <host>
                                 (linux0: uid linux0-process-history)
+  labtime.json                  the clock offsets of the lab machines, built by
+                                grafana/build_dashboard.py of labtime (uid
+                                labtime); labtime is found as ../labtime or
+                                ../LinuxSetup/labtime next to this repository,
+                                or $LABTIME_REPO, and skipped if missing
   README.md                     shown by Grafana on the folder's page
 
 push writes the repository's files there. A dashboard with the same UID
@@ -22,7 +27,7 @@ to overwrite it. The digests of what was last pushed or pulled are in
 grafana/synced-computer.json.
 
 pull copies the dashboards in the folder back into grafana/Computer/ (not the
-generated Zen 5 ones: change linux/zen5/build_dashboard.py instead).
+generated ones, Zen 5 and labtime: change their build_dashboard.py instead).
 
 Usage: sync_computer.py push|pull [-n] [-f] [[user@]host]
   -n  dry run: show what would change
@@ -57,6 +62,39 @@ def SaveSynced(synced):
     (kRoot / kSynced).write_text(json.dumps(dict(sorted(synced.items())), indent=2) + '\n')
 
 
+def LabtimeRepository():
+    """The labtime checkout with grafana/build_dashboard.py, or None."""
+    candidates = [Path(os.environ['LABTIME_REPO'])] if os.environ.get('LABTIME_REPO') else []
+    candidates += [kRoot.parent.parent / 'labtime', kRoot.parent.parent / 'LinuxSetup' / 'labtime']
+    for path in candidates:
+        if (path / 'grafana' / 'build_dashboard.py').exists():
+            return path
+    return None
+
+
+def LabtimeDashboards():
+    repository = LabtimeRepository()
+    if repository is None:
+        print('labtime not found (set LABTIME_REPO): labtime.json left as it is', file=sys.stderr)
+        return {}
+    spec = importlib.util.spec_from_file_location(
+        'labtime_dashboard', repository / 'grafana' / 'build_dashboard.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    dashboard = module.build(kMainDatasource, uid='labtime', title='labtime',
+                             match='site="laserlab"', strip='laserlab',
+                             links=[('basic', '/d/kslhk2w')])
+    spec_part = {k: v for k, v in dashboard.items() if k not in ('id', 'uid', 'version')}
+    return {'labtime.json': {'apiVersion': 'dashboard.grafana.app/v1', 'kind': 'Dashboard',
+                             'metadata': {'name': 'labtime'}, 'spec': spec_part}}
+
+
+def GeneratedDashboards():
+    files = Zen5Dashboards()
+    files.update(LabtimeDashboards())
+    return files
+
+
 def Zen5Dashboards():
     spec = importlib.util.spec_from_file_location(
         'zen5_dashboard', kRoot.parent / 'linux/zen5/build_dashboard.py')
@@ -80,7 +118,7 @@ def RepositoryTexts():
 def RepositoryFiles():
     files = {path.name: json.loads(path.read_text())
              for path in sorted((kRoot / kFolder).glob('*.json'))}
-    files.update(Zen5Dashboards())
+    files.update(GeneratedDashboards())
     return files
 
 
@@ -190,7 +228,7 @@ def main():
                'synced': LoadSynced()}
     if args.action == 'push':
         request['files'] = RepositoryFiles()
-        request['generated'] = {name: True for name in Zen5Dashboards()}
+        request['generated'] = {name: True for name in GeneratedDashboards()}
         request['texts'] = RepositoryTexts()
     if args.host:
         source = Path(__file__).read_text()
@@ -208,7 +246,7 @@ def main():
     else:
         report = Remote(request)
     if args.action == 'pull':
-        generated = set(Zen5Dashboards())
+        generated = set(GeneratedDashboards())
         synced = dict(request['synced'])
         for name, text in sorted(report.get('texts', {}).items()):
             path = kRoot / kFolder / name
